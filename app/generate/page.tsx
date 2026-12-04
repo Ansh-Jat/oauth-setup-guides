@@ -13,6 +13,7 @@ export default function Generate() {
   const [shareUrl, setShareUrl] = useState<string>();
   const [error, setError] = useState("");
   const [elapsed, setElapsed] = useState(0);
+  const [activity, setActivity] = useState("Starting…");
   const started = useRef(false);
 
   useEffect(() => {
@@ -45,7 +46,8 @@ export default function Generate() {
           for (const line of lines) {
             if (!line.trim()) continue;
             const e = JSON.parse(line);
-            if (e.type === "status") add("status", e.message);
+            if (e.type === "activity") setActivity(e.message);
+            else if (e.type === "status") { add("status", e.message); setActivity(e.message); }
             else if (e.type === "search") add("search", `Searching: ${e.query}`);
             else if (e.type === "results") add("results", `${e.count} results`);
             else if (e.type === "read") add("read", `Reading: ${e.url}`);
@@ -100,7 +102,10 @@ export default function Generate() {
           <a href={`/generate?app=${encodeURIComponent(app)}`}>Try again</a>
         </div>
       ) : (
-        <div className="pulse" />
+        <>
+          <div className="pulse" />
+          <p className="activity">{activity}</p>
+        </>
       )}
       <ul className="runlog-live">
         {log.map((l, i) => <li key={i} className={`log-${l.kind}`}><span>{l.t}s</span> {l.text}</li>)}

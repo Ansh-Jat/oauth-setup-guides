@@ -169,7 +169,8 @@ main { max-width: 920px; margin: 0 auto; padding: 0 20px 64px; }
 .log-results { color: var(--ink-3) !important; }
 .runlog { margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; }
 .runlog summary { cursor: pointer; font-size: 14px; color: var(--ink-2); }
-.error { background: var(--hard-bg); color: var(--hard); padding: 12px 16px; border-radius: var(--radius); margin: 16px 0; }
+.activity { font-size: 14px; color: var(--accent); font-weight: 600; margin: -8px 0 16px; }
+.error {background: var(--hard-bg); color: var(--hard); padding: 12px 16px; border-radius: var(--radius); margin: 16px 0; }
 
 /* About */
 .prose { max-width: 720px; }

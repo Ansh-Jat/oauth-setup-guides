@@ -6,6 +6,7 @@ import type { Guide } from "./types";
 
 export type AgentEvent =
   | { type: "status"; message: string }
+  | { type: "activity"; message: string }
   | { type: "search"; query: string }
   | { type: "read"; url: string }
   | { type: "results"; count: number }
@@ -18,6 +19,64 @@ const MAX_ROUNDS = 8;
 
 export function slugify(s: string) {
   return s.toLowerCase().replace(/^https?:\/\//, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+}
+
+/** Models sometimes return nested arrays/objects as JSON strings. Parse those and fill safe defaults. */
+function parseMaybe(v: any) {
+  if (typeof v === "string") {
+    const t = v.trim();
+    if (t.startsWith("[") || t.startsWith("{")) {
+      try { return JSON.parse(t); } catch { /* fall through */ }
+    }
+  }
+  return v;
+}
+
+const LIST_FIELDS = ["steps", "requirements", "gotchas", "blockers", "agent_can_do", "you_must_do", "open_questions", "sources"];
+
+function fixEvidence(e: any) {
+  e = parseMaybe(e);
+  if (!e || typeof e !== "object") return { type: "uncertain", note: "No evidence given." };
+  if (!["sourced", "uncertain", "tested"].includes(e.type)) e.type = "uncertain";
+  if (e.type === "tested") e.type = "sourced"; // only humans/probes may mark "tested"
+  e.sources = Array.isArray(parseMaybe(e.sources)) ? parseMaybe(e.sources).filter((s: any) => typeof s === "string") : [];
+  return e;
+}
+
+export function normalizeGuideInput(raw: any): any {
+  const g: any = { ...(parseMaybe(raw) || {}) };
+  g.verdict = parseMaybe(g.verdict) || {};
+  g.composio = parseMaybe(g.composio) || { managed_oauth: "unknown", note: "" };
+  for (const f of LIST_FIELDS) {
+    let v = parseMaybe(g[f]);
+    if (!Array.isArray(v)) v = v ? [v] : [];
+    g[f] = v.map(parseMaybe);
+  }
+  for (const k of ["headline", "time_to_testing", "time_to_production", "hands_on_effort", "cost"]) g.verdict[k] ??= "Not determined";
+  if (!["easy", "medium", "hard", "gated"].includes(g.verdict.difficulty)) g.verdict.difficulty = "medium";
+  g.verdict.evidence = fixEvidence(g.verdict.evidence);
+  g.steps = g.steps.filter((s: any) => s && typeof s === "object").map((s: any) => ({
+    ...s,
+    owner: ["agent", "you", "wait"].includes(s.owner) ? s.owner : "you",
+    stage: s.stage === "production" ? "production" : "testing",
+    evidence: fixEvidence(s.evidence),
+  }));
+  for (const f of ["requirements", "gotchas", "blockers"]) {
+    g[f] = g[f].filter((x: any) => x && typeof x === "object").map((x: any) => ({ ...x, evidence: fixEvidence(x.evidence) }));
+  }
+  g.gotchas = g.gotchas.map((x: any) => ({ ...x, severity: ["blocker", "warning", "info"].includes(x.severity) ? x.severity : "info" }));
+  for (const f of ["agent_can_do", "you_must_do", "open_questions"]) g[f] = g[f].map((x: any) => (typeof x === "string" ? x : JSON.stringify(x)));
+  g.sources = g.sources.filter((s: any) => s && typeof s.url === "string").map((s: any) => ({ title: s.title || s.url, url: s.url }));
+  g.summary ??= "";
+  g.scope_of_guide ??= "";
+  return g;
+}
+
+function validate(g: any): string | null {
+  if (!g.app_name) return "missing app_name";
+  if (g.steps.length < 3) return "fewer than 3 steps";
+  if (!g.verdict.headline || g.verdict.headline === "Not determined") return "missing verdict";
+  return null;
 }
 
 export async function runAgent(appInput: string, emit: (e: AgentEvent) => void): Promise<Guide> {
@@ -56,6 +115,15 @@ export async function runAgent(appInput: string, emit: (e: AgentEvent) => void):
       messages,
     } as any);
 
+    // Live "what is it doing right now" signal: fires when a block STARTS streaming.
+    stream.on("streamEvent", (ev: any) => {
+      if (ev.type !== "content_block_start") return;
+      const b = ev.content_block;
+      if (b?.type === "server_tool_use") emit({ type: "activity", message: b.name === "web_search" ? "Searching the web…" : "Opening a page…" });
+      else if (b?.type === "tool_use" && b.name === "submit_guide") emit({ type: "activity", message: "Writing the guide (usually 30–60s)…" });
+      else if (b?.type === "text") emit({ type: "activity", message: "Reading and reasoning…" });
+    });
+
     stream.on("contentBlock", (block: any) => {
       if (block.type === "server_tool_use" && block.name === "web_search") {
         emit({ type: "search", query: block.input?.query ?? "" });
@@ -78,8 +146,18 @@ export async function runAgent(appInput: string, emit: (e: AgentEvent) => void):
 
     const submit = msg.content.find((b: any) => b.type === "tool_use" && b.name === "submit_guide");
     if (submit) {
-      submitted = submit.input;
-      break;
+      const candidate = normalizeGuideInput(submit.input);
+      const problem = validate(candidate);
+      if (!problem || round >= MAX_ROUNDS - 1) {
+        submitted = candidate;
+        break;
+      }
+      emit({ type: "status", message: `Guide was malformed (${problem}); asking the agent to fix it…` });
+      messages.push({
+        role: "user",
+        content: [{ type: "tool_result", tool_use_id: submit.id, is_error: true, content: `Invalid guide: ${problem}. Call submit_guide again; every list field must be a JSON array, not a string.` }],
+      });
+      continue;
     }
     if (msg.stop_reason === "pause_turn") continue; // server tools still running; resume
     if (msg.stop_reason === "max_tokens") {
