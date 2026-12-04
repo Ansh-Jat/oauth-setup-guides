@@ -1,0 +1,66 @@
+{
+  "slug": "hubspot",
+  "app_name": "HubSpot",
+  "website": "https://hubspot.com",
+  "scope_of_guide": "HubSpot OAuth app on the developer platform (v2025.2+), Marketplace distribution",
+  "generated_by": "curated",
+  "last_checked": "2026-12-05",
+  "portal_url": "https://developers.hubspot.com/",
+  "authorize_url": "https://app.hubspot.com/oauth/authorize",
+  "verdict": {
+    "difficulty": "medium",
+    "headline": "You can build and install in a day, but new Marketplace-distribution apps are capped at 25 customer installs until HubSpot approves a Marketplace listing, which needs at least 3 active installs to apply.",
+    "time_to_testing": "~1 hour (requires the HubSpot CLI)",
+    "time_to_production": "Up to 25 customers immediately; unlimited after Marketplace listing approval (duration not published)",
+    "hands_on_effort": "~2 hours to build; ~1 day for listing materials",
+    "cost": "None found",
+    "evidence": { "type": "sourced", "sources": ["https://developers.hubspot.com/changelog/new-marketplace-distribution-app-install-limits", "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot"] }
+  },
+  "summary": "HubSpot changed the path in 2025. Apps on the new developer platform are created with the HubSpot CLI, not a web form, and a Marketplace-distribution app stops at 25 installs until it's listed. So you get a pilot runway of 25 customers, then you must pass the listing review to grow.",
+  "composio": { "managed_oauth": "unknown", "note": "Not confirmed for this guide. Check the HubSpot toolkit page in Composio's docs or read composio_managed_auth_schemes via the API." },
+  "steps": [
+    { "title": "Create a developer account and install the CLI", "detail": "Sign up for a HubSpot developer account. Install the HubSpot CLI (npm install -g @hubspot/cli) and authenticate with hs account auth.", "owner": "you", "stage": "testing", "est_time": "15 min", "evidence": { "type": "sourced", "sources": ["https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-an-app"] } },
+    { "title": "Create the app project", "detail": "hs project create --project-base app --distribution marketplace (OAuth). Private distribution is capped at 10 allowlisted accounts, so choose marketplace if you'll serve many customers.", "owner": "agent", "stage": "testing", "est_time": "15 min", "evidence": { "type": "sourced", "sources": ["https://developers.hubspot.com/guides/developer-platform/features/app-objects/reference", "https://community.hubspot.com/t/new-marketplace-distribution-app-install-limits/139886"] } },
+    { "title": "Set redirect URL and scopes in app-hsmeta.json", "detail": "redirectUrls = Composio auth config Redirect URI; list required/optional scopes. Then hs project upload.", "owner": "agent", "stage": "testing", "est_time": "15 min", "evidence": { "type": "sourced", "sources": ["https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot.md"] } },
+    { "title": "Copy client ID/secret to Composio and test", "detail": "In HubSpot → Development → your app → Auth tab. Install into a developer test account.", "owner": "you", "stage": "testing", "est_time": "10 min", "evidence": { "type": "sourced", "sources": ["https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot"] } },
+    { "title": "Onboard pilot customers (≤25)", "detail": "Distribution tab → Begin publishing. Up to 25 customer accounts can install before listing (test accounts don't count).", "owner": "you", "stage": "production", "est_time": "—", "evidence": { "type": "sourced", "sources": ["https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot"] } },
+    { "title": "Meet listing minimums", "detail": "OAuth as the only auth method; at least 3 active, unaffiliated installs; live ToS, privacy policy, setup docs; shared-data table matching your scopes.", "owner": "agent", "stage": "production", "est_time": "1 day", "evidence": { "type": "sourced", "sources": ["https://developers.hubspot.com/app-partners/set-up?re=true", "https://developers.hubspot.com/app-partners/set-up?no_head=1"] } },
+    { "title": "Submit listing and wait for Ecosystem Quality review", "detail": "Manual review by HubSpot's Ecosystem Quality team; listings that miss criteria are rejected.", "owner": "wait", "stage": "production", "est_time": "Not published", "evidence": { "type": "sourced", "sources": ["https://developers.hubspot.com/app-partners/set-up?cq_net=g"] } }
+  ],
+  "requirements": [
+    { "text": "HubSpot CLI v7.6.0+ to create developer-platform apps (legacy public apps are still supported).", "evidence": { "type": "sourced", "sources": ["https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-an-app", "https://developers.hubspot.com/docs/guides/crm/private-apps/quickstart"] } },
+    { "text": "For listing: ≥3 active unique installs, OAuth-only auth, accepted App Partner Program Agreement.", "evidence": { "type": "sourced", "sources": ["https://developers.hubspot.com/app-partners/set-up?re=true", "https://developers.hubspot.com/app-partners/set-up"] } }
+  ],
+  "gotchas": [
+    { "text": "25-install cap for unlisted Marketplace-distribution apps created or migrated to v2025.2 (since Sept 22, 2025).", "severity": "blocker", "evidence": { "type": "sourced", "sources": ["https://developers.hubspot.com/changelog/new-marketplace-distribution-app-install-limits"] } },
+    { "text": "If your app is mainly an AI connector, HubSpot requires it to use user-level permissions and be built with HubSpot's MCP Server to be listed. Agent builders should check this first.", "severity": "warning", "evidence": { "type": "sourced", "sources": ["https://developers.hubspot.com/app-partners/set-up"] } },
+    { "text": "Don't use 'HubSpot' or 'Hub' in your app name or logo.", "severity": "info", "evidence": { "type": "sourced", "sources": ["https://developers.hubspot.com/app-partners/set-up?sf7300509=1"] } }
+  ],
+  "blockers": [
+    { "problem": "Install fails for customer #26", "what_to_do": "You've hit the pre-listing cap. Submit the Marketplace listing; there's no documented way to raise the cap otherwise.", "evidence": { "type": "sourced", "sources": ["https://developers.hubspot.com/changelog/new-marketplace-distribution-app-install-limits"] } },
+    { "problem": "Listing rejected for shared-data mismatch", "what_to_do": "Make the Shared data table list every object in your scopes; mark sync bi-directional if you request read and write.", "evidence": { "type": "sourced", "sources": ["https://developers.hubspot.com/app-partners/set-up?sf7300509=1"] } }
+  ],
+  "agent_can_do": [
+    "Scaffold the project and app-hsmeta.json with the right scopes and redirect URL",
+    "Generate the Shared data table from your scope list",
+    "Draft listing copy, setup docs, pricing section",
+    "Track installs toward the 3-install minimum and 25-install cap"
+  ],
+  "you_must_do": [
+    "Own the developer account and run hs account auth",
+    "Accept the App Partner Program Agreement",
+    "Recruit 3+ real customer installs; submit the listing"
+  ],
+  "open_questions": [
+    "Listing review duration: not published.",
+    "Whether Composio's HubSpot toolkit offers managed OAuth: not checked.",
+    "Whether 'AI connector' rules apply to a general agent that uses HubSpot as one of many tools: interpretation unclear."
+  ],
+  "sources": [
+    { "title": "Marketplace distribution install limits (25 cap)", "url": "https://developers.hubspot.com/changelog/new-marketplace-distribution-app-install-limits" },
+    { "title": "Manage apps in HubSpot (install limits)", "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot" },
+    { "title": "Create an app with the CLI", "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-an-app" },
+    { "title": "App listing requirements", "url": "https://developers.hubspot.com/app-partners/set-up" }
+  ],
+  "checks": []
+}

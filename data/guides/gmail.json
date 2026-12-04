@@ -1,0 +1,80 @@
+{
+  "slug": "gmail",
+  "app_name": "Gmail",
+  "website": "https://mail.google.com",
+  "scope_of_guide": "Gmail API through your own Google Cloud OAuth client, for consumer and Workspace users outside your organization",
+  "generated_by": "curated",
+  "last_checked": "2026-12-05",
+  "portal_url": "https://console.cloud.google.com/auth/overview",
+  "authorize_url": "https://accounts.google.com/o/oauth2/v2/auth",
+  "verdict": {
+    "difficulty": "hard",
+    "headline": "You can test with up to 100 named users in an hour. Letting anyone connect needs Google's restricted-scope verification plus an annual third-party security assessment, so plan on 6+ weeks.",
+    "time_to_testing": "~1 hour (up to 100 test users)",
+    "time_to_production": "~6 weeks or more (verification + security assessment)",
+    "hands_on_effort": "2–5 days spread over the review (policy, demo video, assessment fixes)",
+    "cost": "Security assessment by a Google-approved assessor (paid; amount varies by tier and assessor)",
+    "evidence": { "type": "sourced", "sources": ["https://support.google.com/cloud/answer/13463817", "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification", "https://support.google.com/cloud/answer/13465431"] }
+  },
+  "summary": "Reading or modifying mail uses Gmail's 'restricted' scopes, the most heavily guarded category in Google's ecosystem. Testing is easy but limited: 100 hand-picked users, and their access expires every 7 days. Production means brand verification, restricted-scope verification, and a yearly CASA security assessment. Start the paperwork the day you decide to support Gmail.",
+  "composio": { "managed_oauth": "yes", "note": "Composio's Gmail toolkit lists 'Composio-managed OAuth available'. Many teams launch on the managed app while their own verification is in progress, then switch. Existing connections stay on the auth config they were created with, so users must reconnect after the switch." },
+  "steps": [
+    { "title": "Create a Google Cloud project", "detail": "console.cloud.google.com → new project for production (keep test projects separate; verification is per project).", "owner": "you", "stage": "testing", "est_time": "5 min", "evidence": { "type": "sourced", "sources": ["https://support.google.com/cloud/answer/13463817"], "note": "All projects requesting restricted scopes must be verified." } },
+    { "title": "Enable the Gmail API", "detail": "APIs & Services → Library → Gmail API → Enable.", "owner": "you", "stage": "testing", "est_time": "2 min", "evidence": { "type": "uncertain", "note": "Standard step; hands-on attempt pending." } },
+    { "title": "Configure Branding and Audience", "detail": "Google Auth Platform → Branding: app name, support email, logo, homepage, privacy policy, authorized domain. Audience: External, publishing status Testing.", "owner": "agent", "stage": "testing", "est_time": "20 min", "evidence": { "type": "sourced", "sources": ["https://support.google.com/cloud/answer/15549945"] } },
+    { "title": "Add Gmail scopes (Data access)", "detail": "Add only what you need. gmail.readonly / gmail.modify are restricted. The console labels each scope as non-sensitive, sensitive or restricted. Fewer and narrower scopes mean a lighter review.", "owner": "agent", "stage": "testing", "est_time": "10 min", "evidence": { "type": "sourced", "sources": ["https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification"] } },
+    { "title": "Create the OAuth client", "detail": "Clients → Create client → Web application → Authorized redirect URI = the Redirect URI from your Composio auth config. Paste client ID/secret into Composio.", "owner": "you", "stage": "testing", "est_time": "5 min", "evidence": { "type": "sourced", "sources": ["https://docs.composio.dev/docs/auth-configuration/custom-auth-configs"] } },
+    { "title": "Add test users and test", "detail": "Audience → Test users (max 100). They'll see a 'Google hasn't verified this app' warning, and their authorization expires 7 days after consent, so reconnect weekly.", "owner": "you", "stage": "testing", "est_time": "10 min", "evidence": { "type": "sourced", "sources": ["https://support.google.com/cloud/answer/15549945", "https://developers.google.com/identity/protocols/oauth2/production-readiness/overview"] } },
+    { "title": "Get brand-verification ready", "detail": "Verify domain ownership (Search Console). Public homepage that explains the app. Privacy policy on the same domain that covers Google user data and Limited Use.", "owner": "agent", "stage": "production", "est_time": "1–2 days", "evidence": { "type": "sourced", "sources": ["https://support.google.com/cloud/answer/13464321"] } },
+    { "title": "Record the demo video", "detail": "Unlisted YouTube video showing the full OAuth consent flow (app name and client ID visible) and how each restricted scope is used in the product.", "owner": "you", "stage": "production", "est_time": "2–3 hours", "evidence": { "type": "uncertain", "note": "Widely required for sensitive/restricted review; exact video requirements are on Google's verification requirements page and not quoted here." } },
+    { "title": "Submit for verification", "detail": "Google Auth Platform → Verification center → Submit. Write a justification for each restricted scope (why a narrower scope won't work).", "owner": "you", "stage": "production", "est_time": "1 hour", "evidence": { "type": "sourced", "sources": ["https://support.google.com/cloud/answer/13463817"] } },
+    { "title": "Wait for restricted-scope review", "detail": "Google lists ~6 weeks for restricted scope verification. Reply quickly to reviewer emails; slow replies extend the clock.", "owner": "wait", "stage": "production", "est_time": "~6 weeks", "evidence": { "type": "sourced", "sources": ["https://support.google.com/cloud/answer/13463817"] } },
+    { "title": "Pass the CASA security assessment", "detail": "Final step for restricted scopes when data passes through or is stored on servers: an assessment against OWASP ASVS-based requirements by a Google-approved assessor. You get a Letter of Validation. Repeat every year.", "owner": "you", "stage": "production", "est_time": "1–4 weeks", "evidence": { "type": "sourced", "sources": ["https://support.google.com/cloud/answer/13465431", "https://developers.google.cn/identity/protocols/oauth2/production-readiness/restricted-scope-verification"], "note": "Duration is our estimate; Google publishes none for the assessment itself." } }
+  ],
+  "requirements": [
+    { "text": "A verified domain you own, with homepage and privacy policy hosted on it.", "evidence": { "type": "sourced", "sources": ["https://support.google.com/cloud/answer/13464321"] } },
+    { "text": "Your app type must be one Google permits for Gmail restricted scopes (see the Gmail API policy).", "evidence": { "type": "sourced", "sources": ["https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification"] } },
+    { "text": "Compliance with the Google API Services User Data Policy 'Limited Use' requirements for restricted-scope data.", "evidence": { "type": "sourced", "sources": ["https://support.google.com/cloud/answer/13463817"] } },
+    { "text": "An annual security assessment (CASA) if restricted data is stored on or transmitted through your servers. With an agent platform, assume it is.", "evidence": { "type": "sourced", "sources": ["https://developers.google.cn/identity/protocols/oauth2/production-readiness/restricted-scope-verification"] } }
+  ],
+  "gotchas": [
+    { "text": "The 100-user cap for an unverified app with restricted scopes applies over the project's entire lifetime and can't be reset. Don't 'publish' early to get around Testing mode.", "severity": "blocker", "evidence": { "type": "sourced", "sources": ["https://support.google.com/cloud/answer/15549945"] } },
+    { "text": "In Testing mode, users' authorizations (including refresh tokens) expire 7 days after consent. Your agent will silently lose access weekly during pilots.", "severity": "warning", "evidence": { "type": "sourced", "sources": ["https://support.google.com/cloud/answer/15549945"] } },
+    { "text": "Adding a new sensitive or restricted scope later means re-submitting for verification with all materials.", "severity": "warning", "evidence": { "type": "sourced", "sources": ["https://support.google.com/cloud/answer/13463817?hl=en"] } },
+    { "text": "If verification is rejected, users lose access to the unapproved scopes.", "severity": "warning", "evidence": { "type": "sourced", "sources": ["https://support.google.com/cloud/answer/13463817?hl=en-uk"] } },
+    { "text": "Real-world waits can exceed the published estimate. A developer reported waiting months for CASA instructions in 2026.", "severity": "info", "evidence": { "type": "uncertain", "sources": ["https://discuss.google.dev/t/proveerai-oauth-verification-pending-since-august-28-no-trust-safety-email-or-status-update/408431"], "note": "Single community report; anecdotal." } },
+    { "text": "Workspace-only shortcut: if only users in your own Google Workspace org need access, set Audience to Internal and verification isn't needed. This doesn't help a multi-customer product.", "severity": "info", "evidence": { "type": "sourced", "sources": ["https://developers.google.com/identity/protocols/oauth2/production-readiness/overview"] } }
+  ],
+  "blockers": [
+    { "problem": "Reviewer says a narrower scope would work", "what_to_do": "Either switch to the narrower scope, or explain in your justification and video exactly which feature needs the broader one. Unexplained broad scopes are a common rejection reason.", "evidence": { "type": "uncertain", "note": "Common reviewer feedback reported by developers; Google asks for minimal scopes." } },
+    { "problem": "No CASA instructions arrived after scope approval", "what_to_do": "Reply on the verification email thread and check the Verification center. Developers report escalating to api-oauth-dev-verification@google.com.", "evidence": { "type": "uncertain", "sources": ["https://discuss.google.dev/t/proveerai-oauth-verification-pending-since-august-28-no-trust-safety-email-or-status-update/408431"], "note": "From a community post, not Google docs." } },
+    { "problem": "Need to launch before verification finishes", "what_to_do": "Launch on Composio's managed Gmail OAuth app, keep your own project in review, then move new connections to your auth config once approved.", "evidence": { "type": "sourced", "sources": ["https://docs.composio.dev/toolkits/gmail", "https://docs.composio.dev/docs/migration-guide/managed-to-own-app"] } }
+  ],
+  "agent_can_do": [
+    "Classify each scope you need as non-sensitive / sensitive / restricted and propose narrower alternatives",
+    "Draft the privacy-policy sections Google requires (Limited Use disclosure, data retention, deletion)",
+    "Write per-scope justifications and the demo-video script",
+    "Pre-check your homepage, privacy policy and branding against Google's requirements",
+    "Track the verification status and remind you about the annual re-assessment"
+  ],
+  "you_must_do": [
+    "Own the Google Cloud project and verify your domain in Search Console",
+    "Record the demo video and submit for verification",
+    "Contract and pay a CASA assessor; fix findings",
+    "Answer Google reviewer emails"
+  ],
+  "open_questions": [
+    "Exact CASA cost: depends on tier and assessor; Google doesn't publish prices.",
+    "Whether data handled by Composio on your behalf changes your CASA scope. Ask Composio and your assessor."
+  ],
+  "sources": [
+    { "title": "OAuth verification FAQ (incl. ~6 week estimate)", "url": "https://support.google.com/cloud/answer/13463817" },
+    { "title": "Restricted scope verification", "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification" },
+    { "title": "Security assessment (CASA)", "url": "https://support.google.com/cloud/answer/13465431" },
+    { "title": "Manage app audience (test users, 7-day expiry, user cap)", "url": "https://support.google.com/cloud/answer/15549945" },
+    { "title": "Production readiness overview", "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/overview" },
+    { "title": "Verification requirements", "url": "https://support.google.com/cloud/answer/13464321" },
+    { "title": "Composio Gmail toolkit", "url": "https://docs.composio.dev/toolkits/gmail" }
+  ],
+  "checks": []
+}

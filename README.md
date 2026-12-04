@@ -1,0 +1,61 @@
+# OAuth Runway
+
+**How long until your users can connect this app?** Look up an app and get a shareable plan for creating your own OAuth app with the provider and getting it approved: difficulty, time to each milestone, hands-on effort, cost, blockers, and which steps an agent can do for you. Every claim is marked **Tested**, **Sourced** or **Uncertain**.
+
+- Library: 7 hand-checked guides chosen to cover every kind of setup path: GitHub and Notion (easy), Slack, HubSpot and Microsoft Outlook (medium), Gmail (hard), LinkedIn company Pages (gated).
+- Live: type any other app name or website, and a research agent investigates it in 1–3 minutes, streaming its progress, then publishes a guide with a permanent link.
+
+## The problem, as I understood it
+
+A developer building an agent on Composio can start on Composio's managed OAuth app, but will usually need their **own** OAuth app: to show their brand on the consent screen, use custom scopes, get their own rate limits, or because no managed app exists. Registering one is often 10 minutes of work. Getting it approved for *every* user can be 10 weeks. Provider docs describe the steps but hide the timeline, so developers can't plan a launch.
+
+## Key decisions
+
+1. **Two milestones.** Every guide separates *working for you* (testing) from *working for every user* (production). The surprises live in between: Google's lifetime 100-user cap and 7-day token expiry, Slack's 1-request/minute throttle for unlisted apps, HubSpot's 25-install cap before listing, Microsoft blocking user consent for unverified publishers.
+2. **Verdict first.** Difficulty is defined by the *gate*, not the click count: easy = self-serve; medium = works now, a review or limit applies before broad launch; hard = mandatory multi-week verification; gated = the provider must approve you first.
+3. **Agent / You / Wait on every step.** This shows what can be delegated (research, drafting policies and scope justifications, choosing minimal scopes, checking config) and what can't (logins, legal terms, identity verification, payments, videos).
+4. **Evidence is checked by code, not trusted from the model.** The live agent must cite URLs. The server then checks each "sourced" claim against the pages the agent actually opened and downgrades the rest to "uncertain". It also probes the provider's live authorization endpoint with a fake client ID and checks source links.
+5. **The agent doesn't create apps on your behalf.** Registering requires the developer's logins and acceptance of legal terms. I did hands-on attempts myself for the library (see below), and guides mark those steps as *You*.
+6. **Composio-aware.** Each guide says whether a managed app exists (launch today, switch later) and warns that the redirect URI must be copied from the auth config, because Composio's docs show three different callback URLs.
+
+## What I verified, corrected, and couldn't verify
+
+See `/about#verification` in the app for the full table. Highlights:
+
+- **Corrected:** Slack review time. Old docs say 1 + 8 weeks; current docs say 10 business days + up to 10 weeks. Used the current figures and flagged the conflict.
+- **Learned:** for a channel-reading agent, Slack's real blocker is the 2025 rate limit for non-Marketplace apps, not the review.
+- **Corrected:** LinkedIn is not uniformly gated. Composio's default scopes are self-serve; only company-Page scopes need the vetted API.
+- **Conflict flagged:** Notion's older vs newer docs disagree on whether public integrations need review.
+- **Couldn't verify:** durations providers don't publish (CASA assessment, LinkedIn tiers, HubSpot listing review, Microsoft Partner verification). These are shown as "not published" or as community ranges marked uncertain.
+
+## Run it locally
+
+```bash
+npm install
+cp .env.example .env.local   # add your ANTHROPIC_API_KEY
+npm run dev                  # http://localhost:3000
+```
+
+Library pages work without a key. Live generation needs `ANTHROPIC_API_KEY`.
+
+## Deploy (Vercel)
+
+1. Import the repo in Vercel.
+2. Settings → Environment Variables → `ANTHROPIC_API_KEY`.
+3. Optional, for permanent links to live guides: Storage → create a **Blob** store and connect it (adds `BLOB_READ_WRITE_TOKEN`). Without it, live guides are shared with a self-contained link that carries the guide in the URL.
+
+No credentials are committed to this repo.
+
+## How it's built
+
+- Next.js (App Router) on Vercel. Library guides are JSON files in `data/guides/`, using the same schema as live output (`lib/types.ts`).
+- `lib/agent.ts`: Claude (`claude-sonnet-5-5`, configurable with `CLAUDE_MODEL`) with server-side `web_search` and `web_fetch`, and a `submit_guide` tool with a strict schema (`lib/schema.ts`). The research checklist and evidence rules are in `lib/prompt.ts`.
+- `lib/probes.ts`: deterministic citation audit and live endpoint probes.
+- `app/api/generate`: streams agent progress as NDJSON to the browser.
+
+## Limitations
+
+- 7 library guides, not 100. The schema and agent are built to fill the library, so the next step is running the agent on the top-100 list and having a human review each guide.
+- The citation audit catches invented sources, not outdated ones. Guides show a "checked" date.
+- Review durations are estimates; none of these approvals were completed.
+- No caching or rate limiting on live runs yet (a few cents each).

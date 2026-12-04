@@ -1,0 +1,68 @@
+export const metadata = { title: "How it works — OAuth Runway" };
+
+export default function About() {
+  return (
+    <div className="prose">
+      <h1>How it works</h1>
+      <p>
+        A developer adding an integration to their agent has one planning question: <b>can I launch next week, or is this a two-month project?</b> Provider docs are written as reference
+        material and blur two very different milestones. OAuth Runway answers that question first, then gives the steps.
+      </p>
+
+      <h2>Product decisions</h2>
+      <ul>
+        <li><b>Two milestones, not one.</b> Every guide separates <i>working for you</i> (testing) from <i>working for every user</i> (production). Most surprises live in the gap between them: Google's 100-user cap, Slack's throttle for unlisted apps, HubSpot's 25-install cap, Microsoft's consent block for unverified publishers.</li>
+        <li><b>Verdict first.</b> Difficulty, time to each milestone, hands-on effort and cost sit at the top, so a PM can plan from the first screen.</li>
+        <li><b>Difficulty means the gate, not the number of clicks.</b> Easy = self-serve. Medium = works now, a review or limit applies before broad launch. Hard = mandatory multi-week verification. Gated = the provider must approve you before the API works.</li>
+        <li><b>Agent vs you on every step.</b> Steps are labelled <i>Agent</i>, <i>You</i> or <i>Wait</i>. Agents can research, draft policies and justifications, choose minimal scopes and check configs. Humans must log in, accept terms, verify identity, pay, and record videos.</li>
+        <li><b>Composio-aware.</b> Each guide says whether a managed OAuth app exists (so you can launch today and switch later) and where Composio's redirect URI goes.</li>
+        <li><b>Shareable.</b> Every guide has a link plus Copy-as-Markdown, so it can go into a Slack thread, Notion page or Jira ticket.</li>
+      </ul>
+
+      <h2 id="evidence">Evidence labels</h2>
+      <table>
+        <thead><tr><th>Label</th><th>Means</th></tr></thead>
+        <tbody>
+          <tr><td><span className="ev ev-tested"><span className="ev-label">Tested</span></span></td><td>We did it: a hands-on setup attempt in a real account, or an automated probe of the provider's live endpoint.</td></tr>
+          <tr><td><span className="ev ev-sourced"><span className="ev-label">Sourced</span></span></td><td>A page we opened says so; the link is attached. For live guides, the server checks that the agent actually opened every page it cites. Otherwise the claim is automatically downgraded.</td></tr>
+          <tr><td><span className="ev ev-uncertain"><span className="ev-label">Uncertain</span></span></td><td>Inferred, from community reports, or sources conflict. Treat as a hypothesis; the note says why.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>The live agent</h2>
+      <ol>
+        <li><b>Research.</b> Claude with web search and web fetch looks for the provider's app-registration, scopes, distribution, review, partner-program and rate-limit docs, guided by a checklist of the things that change timelines.</li>
+        <li><b>Structured output.</b> The agent must submit the guide through a strict schema: every claim carries evidence, and every step has an owner and a stage.</li>
+        <li><b>Citation audit (deterministic code, not the model).</b> Every "sourced" claim is matched against the pages the agent actually opened. Claims citing pages it never saw are downgraded to uncertain.</li>
+        <li><b>Live probes.</b> The server calls the provider's authorization endpoint with a fake client ID (a live endpoint rejects it with an error), looks for an OAuth discovery document, and checks that source links resolve.</li>
+        <li><b>Save and share.</b> The guide gets a permanent link.</li>
+      </ol>
+      <p>
+        The agent deliberately does <i>not</i> create accounts or apps at providers on the developer's behalf. That needs the developer's logins and acceptance of legal terms, which are the steps guides mark as <i>You</i>.
+      </p>
+
+      <h2 id="verification">What we verified, corrected, and couldn't verify</h2>
+      <p>Library guides were researched with agents against official docs and then checked by hand. Notable findings:</p>
+      <table>
+        <thead><tr><th>Finding</th><th>What we did</th></tr></thead>
+        <tbody>
+          <tr><td><b>Slack review timeline conflicts.</b> Older api.slack.com says ~1 week + up to 8 weeks; current docs.slack.dev says up to 10 business days + up to 10 weeks.</td><td>Used the current figures, noted the conflict on the step, and pointed to the estimate on the app's submission page as the source of truth.</td></tr>
+          <tr><td><b>Slack's real blocker isn't the review.</b> Since May 2025, unlisted commercial apps get 1 req/min and 15 messages on conversations.history/replies.</td><td>Promoted to a blocker-level gotcha. For a channel-reading agent this changes the plan from "launch now" to "Marketplace first".</td></tr>
+          <tr><td><b>Composio's callback URL appears in three forms</b> across its docs (…/api/v1/auth-apps/add, …/api/v3/toolkits/auth/callback, …/api/v3.1/…).</td><td>Guides tell developers to copy the exact value from their auth config form instead of hard-coding one.</td></tr>
+          <tr><td><b>Composio's auth-guide index vs toolkit docs.</b> composio.dev/auth titles suggest GitHub/Notion/LinkedIn are bring-your-own; the toolkit docs say managed OAuth is available.</td><td>Trusted the toolkit docs (they describe auth methods directly). HubSpot left as unknown.</td></tr>
+          <tr><td><b>Notion docs disagree on review.</b> One page says public integrations need review "before publishing"; newer pages say review is only for Marketplace listing.</td><td>Trusted the newer authorization docs; flagged the conflict in the guide.</td></tr>
+          <tr><td><b>LinkedIn isn't uniformly gated.</b> Composio's default scopes are self-serve; only organization scopes need the vetted Community Management API.</td><td>Reframed the guide around which scopes you need.</td></tr>
+          <tr><td><b>Durations that providers don't publish</b>: CASA assessment, LinkedIn tiers, HubSpot listing, Microsoft Partner verification.</td><td>Shown as "Not published" or as community-reported ranges marked uncertain, never as firm numbers.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Limitations</h2>
+      <ul>
+        <li>Library guides cover 7 apps chosen for variety, not 100. The live agent covers the long tail.</li>
+        <li>Live guides are only as current as the docs the agent finds; the citation audit catches made-up sources, not outdated ones.</li>
+        <li>Nothing here completes a provider review; review durations are estimates.</li>
+        <li>No rate limiting or caching of live runs yet; each run costs a few cents of API usage.</li>
+      </ul>
+    </div>
+  );
+}
