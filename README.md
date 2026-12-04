@@ -1,5 +1,7 @@
 # OAuth Runway
 
+**Live:** https://oauth-setup-guides-ten.vercel.app · Example live-generated guide: [Zoom](https://oauth-setup-guides-ten.vercel.app/g/zoom-mx9fk8by)
+
 **How long until your users can connect this app?** Look up an app and get a shareable plan for creating your own OAuth app with the provider and getting it approved: difficulty, time to each milestone, hands-on effort, cost, blockers, and which steps an agent can do for you. Every claim is marked **Tested**, **Sourced** or **Uncertain**.
 
 - Library: 7 hand-checked guides chosen to cover every kind of setup path: GitHub and Notion (easy), Slack, HubSpot and Microsoft Outlook (medium), Gmail (hard), LinkedIn company Pages (gated).
@@ -21,6 +23,11 @@ A developer building an agent on Composio can start on Composio's managed OAuth 
 ## What I verified, corrected, and couldn't verify
 
 See `/about#verification` in the app for the full table. Highlights:
+
+- **The agent beat the hand-written guide:** run on "slack.com", it found 2026 Slack changelogs I had missed. Marketplace review now requires 10+ active workspace installs, which creates a chicken-and-egg with the rate limit for unlisted apps. I corrected the library guide.
+- **Hands-on (GitHub):** registered a real OAuth App. GitHub's docs say one callback URL; the live form allows 10. The consent screen still shows "redirects to backend.composio.dev" even with your own app. Reproduced the redirect-mismatch error with Composio's legacy callback URL.
+- **Hands-on (Google Cloud):** the "Internal" (no verification) option is disabled for non-Workspace accounts, and finishing setup requires agreeing to Google's User Data Policy (a human step).
+- **Agent robustness:** 2 of the first 3 live runs returned malformed structured output. Added repair, validation, and retry-with-error.
 
 - **Corrected:** Slack review time. Old docs say 1 + 8 weeks; current docs say 10 business days + up to 10 weeks. Used the current figures and flagged the conflict.
 - **Learned:** for a channel-reading agent, Slack's real blocker is the 2025 rate limit for non-Marketplace apps, not the review.

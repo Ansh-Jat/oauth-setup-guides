@@ -43,10 +43,16 @@ function fixEvidence(e: any) {
   return e;
 }
 
+const asObj = (v: any) => {
+  const p = parseMaybe(v);
+  return p && typeof p === "object" && !Array.isArray(p) ? p : null;
+};
+
 export function normalizeGuideInput(raw: any): any {
-  const g: any = { ...(parseMaybe(raw) || {}) };
-  g.verdict = parseMaybe(g.verdict) || {};
-  g.composio = parseMaybe(g.composio) || { managed_oauth: "unknown", note: "" };
+  const g: any = { ...(asObj(raw) || {}) };
+  g.__broken = !asObj(g.verdict); // e.g. model emitted malformed markup instead of an object
+  g.verdict = asObj(g.verdict) || {};
+  g.composio = asObj(g.composio) || { managed_oauth: "unknown", note: "" };
   for (const f of LIST_FIELDS) {
     let v = parseMaybe(g[f]);
     if (!Array.isArray(v)) v = v ? [v] : [];
@@ -73,6 +79,7 @@ export function normalizeGuideInput(raw: any): any {
 }
 
 function validate(g: any): string | null {
+  if (g.__broken) return "verdict was not a JSON object";
   if (!g.app_name) return "missing app_name";
   if (g.steps.length < 3) return "fewer than 3 steps";
   if (!g.verdict.headline || g.verdict.headline === "Not determined") return "missing verdict";
@@ -146,12 +153,21 @@ export async function runAgent(appInput: string, emit: (e: AgentEvent) => void):
 
     const submit = msg.content.find((b: any) => b.type === "tool_use" && b.name === "submit_guide");
     if (submit) {
-      const candidate = normalizeGuideInput(submit.input);
-      const problem = validate(candidate);
-      if (!problem || round >= MAX_ROUNDS - 1) {
+      let candidate: any;
+      let problem: string | null;
+      try {
+        candidate = normalizeGuideInput(submit.input);
+        problem = validate(candidate);
+      } catch (e: any) {
+        candidate = null;
+        problem = `could not parse the guide (${e?.message || e})`;
+      }
+      if (!problem) {
+        delete candidate.__broken;
         submitted = candidate;
         break;
       }
+      if (round >= MAX_ROUNDS - 1) throw new Error(`The agent's guide was malformed (${problem}). Please try again.`);
       emit({ type: "status", message: `Guide was malformed (${problem}); asking the agent to fix it…` });
       messages.push({
         role: "user",
