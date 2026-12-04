@@ -13,9 +13,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <nav className="nav">
           <a href="/" className="brand">OAuth <span>Runway</span></a>
           <div>
-            <a href="/#library">Library</a>
+            <a href="/#library">Guides</a>
             <a href="/about">How it works</a>
-            <a href="/about#verification">What we verified</a>
           </div>
         </nav>
         <main>{children}</main>
