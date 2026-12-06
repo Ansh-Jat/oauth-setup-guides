@@ -18,6 +18,7 @@ When the developer registers their OAuth app, the redirect/callback URI must exa
 
 ## Evidence rules (most important)
 - Every claim carries evidence. "sourced" ONLY if an official provider page you actually opened with web_fetch (or a search result you saw) says it; put those exact URLs in sources. Do not cite pages you did not see.
+- For every "sourced" claim, also give "quote": 8–25 consecutive words copied exactly from the page you opened (not paraphrased). Code will check the quote appears on that page and downgrade the claim if it doesn't, so only mark "sourced" what you can quote from a page you fetched.
 - Forums, blogs, Stack Overflow, vendor posts → "reported" (cite them). Your own reasoning, estimates or memory → "inferred" with a note. When official sources disagree (e.g. old vs new docs), say which you trust and why.
 - Never invent durations. If the provider publishes none, say "not published" and give a community range marked "reported", or none.
 - Effort estimates are "inferred" unless the provider states them.

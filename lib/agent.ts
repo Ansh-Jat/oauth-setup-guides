@@ -7,6 +7,8 @@ import type { Guide } from "./types";
 export type AgentEvent =
   | { type: "status"; message: string }
   | { type: "activity"; message: string }
+  | { type: "step"; step: number }
+  | { type: "finding"; text: string; detail?: string }
   | { type: "search"; query: string }
   | { type: "read"; url: string }
   | { type: "results"; count: number }
@@ -40,6 +42,8 @@ function fixEvidence(e: any) {
   if (e.type === "uncertain") e.type = "inferred";
   if (e.type === "tested") e.type = "sourced"; // only humans/probes may mark "tested"
   if (!["sourced", "reported", "inferred"].includes(e.type)) e.type = "inferred";
+  e.quote = typeof e.quote === "string" && e.quote.trim() ? e.quote.trim().slice(0, 400) : undefined;
+  delete e.quote_verified; // only code may set this
   e.sources = Array.isArray(parseMaybe(e.sources)) ? parseMaybe(e.sources).filter((s: any) => typeof s === "string") : [];
   return e;
 }
@@ -97,6 +101,7 @@ function validate(g: any): string | null {
 export async function runAgent(appInput: string, emit: (e: AgentEvent) => void): Promise<Guide> {
   const client = new Anthropic(); // reads ANTHROPIC_API_KEY
   const fetched = new Set<string>();
+  const pages = new Map<string, string>(); // url -> fetched page text, for quote checks
   const seen = new Set<string>();
 
   const tools: any[] = [
@@ -134,8 +139,13 @@ export async function runAgent(appInput: string, emit: (e: AgentEvent) => void):
     stream.on("streamEvent", (ev: any) => {
       if (ev.type !== "content_block_start") return;
       const b = ev.content_block;
-      if (b?.type === "server_tool_use") emit({ type: "activity", message: b.name === "web_search" ? "Searching the web…" : "Opening a page…" });
-      else if (b?.type === "tool_use" && b.name === "submit_guide") emit({ type: "activity", message: "Writing the guide (usually 30–60s)…" });
+      if (b?.type === "server_tool_use") {
+        emit({ type: "step", step: 2 });
+        emit({ type: "activity", message: b.name === "web_search" ? "Searching the web…" : "Opening a page…" });
+      } else if (b?.type === "tool_use" && b.name === "submit_guide") {
+        emit({ type: "step", step: 3 });
+        emit({ type: "activity", message: "Writing the guide (usually 30–60s)…" });
+      }
       else if (b?.type === "text") emit({ type: "activity", message: "Reading and reasoning…" });
     });
 
@@ -150,7 +160,11 @@ export async function runAgent(appInput: string, emit: (e: AgentEvent) => void):
         emit({ type: "results", count: block.content.length });
       } else if (block.type === "web_fetch_tool_result") {
         const url = block.content?.url;
-        if (url && block.content?.type === "web_fetch_result") fetched.add(url);
+        if (url && block.content?.type === "web_fetch_result") {
+          fetched.add(url);
+          const src = block.content?.content?.source;
+          if (src?.type === "text" && typeof src.data === "string") pages.set(url, src.data);
+        }
       } else if (block.type === "tool_use" && block.name === "submit_guide") {
         emit({ type: "status", message: "Drafting the guide…" });
       }
@@ -194,16 +208,18 @@ export async function runAgent(appInput: string, emit: (e: AgentEvent) => void):
 
   if (!submitted) throw new Error("The agent did not produce a guide. Try again.");
 
-  emit({ type: "status", message: "Checking every citation against pages the agent actually opened…" });
+  emit({ type: "step", step: 4 });
+  emit({ type: "status", message: "Checking every citation and quote against the pages the agent opened…" });
   const guide: Guide = {
     ...submitted,
     slug: slugify(submitted.app_name || appInput),
     generated_by: "live-agent",
     last_checked: new Date().toISOString().slice(0, 10),
   };
-  const auditChecks = auditCitations(guide, fetched, seen);
+  const auditChecks = auditCitations(guide, fetched, seen, pages);
 
-  emit({ type: "status", message: "Probing the provider's live endpoints…" });
+  emit({ type: "step", step: 5 });
+  emit({ type: "status", message: "Probing the provider's live OAuth endpoints…" });
   const probeChecks = await runProbes(guide);
 
   guide.checks = [...auditChecks, ...probeChecks];

@@ -29,14 +29,16 @@ export function EvidenceChip({ e }: { e?: Evidence }) {
   if (!e) return null;
   const meta = EV[e.type] ?? EV.inferred;
   const [first, ...rest] = e.sources || [];
-  const more = Boolean(e.note || rest.length);
+  const more = Boolean(e.note || rest.length || e.quote);
   return (
     <div className={`ev ev-${meta.key}`}>
       <span className="ev-label">{meta.label}</span>
+      {e.quote_verified && <span className="qv" title="Code found this quote on the cited page">✓ quote checked</span>}
       {first && <a href={first} target="_blank" rel="noreferrer" className="ev-src">{host(first)}</a>}
       {more && (
         <details className="ev-more">
           <summary>why</summary>
+          {e.quote && <blockquote>“{e.quote}”</blockquote>}
           {e.note && <p>{e.note}</p>}
           {rest.map((s) => <a key={s} href={s} target="_blank" rel="noreferrer">{host(s)}</a>)}
         </details>
@@ -83,6 +85,7 @@ export function GuideView({ g, shareUrl }: { g: Guide; shareUrl?: string }) {
   const fyi = g.gotchas.filter((x) => x.severity === "info");
   const all = [g.verdict.evidence, ...g.steps.map((s) => s.evidence), ...g.requirements.map((r) => r.evidence), ...g.gotchas.map((r) => r.evidence), ...g.blockers.map((r) => r.evidence)];
   const n = (k: string) => all.filter((e) => e && (EV[e.type] ?? EV.inferred).key === k).length;
+  const quotesOk = all.filter((e) => e?.quote_verified).length;
   const paths = g.paths ?? [];
   const rec = paths.find((p) => p.recommended);
 
@@ -123,7 +126,7 @@ export function GuideView({ g, shareUrl }: { g: Guide; shareUrl?: string }) {
       <div className="guide-tools">
         <ShareBar g={g} shareUrl={shareUrl} />
         <p className="evidence-bar">
-          {n("tested")} tested · {n("sourced")} documented · {n("reported")} reported · {n("inferred")} inferred <a href="/about#evidence">what's this?</a>
+          {n("tested")} tested · {n("sourced")} documented · {n("reported")} reported · {n("inferred")} inferred{quotesOk > 0 && <> · <b>{quotesOk} quotes checked by code</b></>} <a href="/about#evidence">what's this?</a>
         </p>
       </div>
 

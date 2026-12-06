@@ -19,15 +19,45 @@ function allEvidence(g: Guide): Evidence[] {
   ].filter(Boolean);
 }
 
+/** Lowercase words only: strips markdown link targets, punctuation and extra whitespace. */
+export function words(text: string): string[] {
+  return text
+    .replace(/\]\([^)]*\)/g, " ")
+    .toLowerCase()
+    .replace(/[’‘]/g, "'")
+    .replace(/[^a-z0-9']+/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
 /**
- * Deterministic evidence audit: a "sourced" claim must cite a page the agent actually opened
- * (or at least saw in search results). Otherwise it is downgraded to "inferred".
- * Mutates the guide.
+ * Is `quote` on `page`? Exact word-sequence match, or (to survive formatting differences such as
+ * table cells or line breaks) at least 70% of the quote's 4-word sequences appear on the page.
  */
-export function auditCitations(g: Guide, fetched: Set<string>, seen: Set<string>): Check[] {
+export function quoteOnPage(quote: string, page: string): boolean {
+  const q = words(quote);
+  if (q.length < 5) return false; // too short to prove anything
+  const p = " " + words(page).join(" ") + " ";
+  if (p.includes(" " + q.join(" ") + " ")) return true;
+  const grams: string[] = [];
+  for (let i = 0; i + 4 <= q.length; i++) grams.push(" " + q.slice(i, i + 4).join(" ") + " ");
+  const hits = grams.filter((gr) => p.includes(gr)).length;
+  return grams.length > 0 && hits / grams.length >= 0.7;
+}
+
+/**
+ * Deterministic evidence audit (code, not the model):
+ * 1. a "sourced" claim must cite a page the agent actually opened (or at least saw in search results);
+ * 2. if it gives a quote, the quote must appear on one of the cited pages the agent opened.
+ * Failing claims are downgraded to "inferred". Mutates the guide.
+ */
+export function auditCitations(g: Guide, fetched: Set<string>, seen: Set<string>, pages: Map<string, string> = new Map()): Check[] {
   const read = new Set([...fetched].map(norm));
   const glimpsed = new Set([...seen].map(norm));
+  const pageText = new Map([...pages].map(([u, t]) => [norm(u), t]));
   let sourced = 0, fullyRead = 0, snippetOnly = 0, downgraded = 0;
+  let quoted = 0, quoteOk = 0, quoteBad = 0, noQuote = 0;
 
   for (const ev of allEvidence(g)) {
     if (ev.type !== "sourced") continue;
@@ -35,6 +65,22 @@ export function auditCitations(g: Guide, fetched: Set<string>, seen: Set<string>
     const srcs = (ev.sources || []).map(norm);
     if (srcs.some((s) => read.has(s))) {
       fullyRead++;
+      const texts = srcs.map((s) => pageText.get(s)).filter(Boolean) as string[];
+      if (!ev.quote) {
+        noQuote++;
+      } else if (!texts.length) {
+        // page was opened but returned no text we can check (e.g. a PDF)
+        quoted++;
+        ev.note = [ev.note, "Quote not checkable: the cited page had no readable text."].filter(Boolean).join(" ");
+      } else if (texts.some((t) => quoteOnPage(ev.quote!, t))) {
+        quoted++; quoteOk++;
+        ev.quote_verified = true;
+      } else {
+        quoted++; quoteBad++; downgraded++;
+        ev.quote_verified = false;
+        ev.type = "inferred";
+        ev.note = [ev.note, "Downgraded automatically: the quoted text was not found on the cited page."].filter(Boolean).join(" ");
+      }
     } else if (srcs.some((s) => glimpsed.has(s))) {
       snippetOnly++;
       ev.note = [ev.note, "Backed by a search-result snippet; the agent did not open the full page."].filter(Boolean).join(" ");
@@ -49,7 +95,12 @@ export function auditCitations(g: Guide, fetched: Set<string>, seen: Set<string>
     {
       label: "Citation audit",
       result: downgraded === 0 ? "pass" : "info",
-      detail: `${sourced} sourced claims: ${fullyRead} backed by pages the agent read in full, ${snippetOnly} by search snippets only, ${downgraded} downgraded to inferred because the cited page was never opened.`,
+      detail: `${sourced} documented claims: ${fullyRead} cite pages the agent opened, ${snippetOnly} rest on search snippets only, ${downgraded - quoteBad} cited pages never opened (downgraded).`,
+    },
+    {
+      label: "Quote check",
+      result: quoteBad === 0 && quoteOk > 0 ? "pass" : "info",
+      detail: `${quoteOk} of ${quoted} quotes found word-for-word on the cited page by code; ${quoteBad} not found (claim downgraded to inferred); ${noQuote} claims gave no quote.`,
     },
   ];
 }

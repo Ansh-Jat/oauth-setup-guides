@@ -15,6 +15,10 @@ export interface Evidence {
   sources?: string[];
   /** What was tested, or why it is uncertain. */
   note?: string;
+  /** Short verbatim excerpt from the cited page supporting the claim (live guides). */
+  quote?: string;
+  /** Set by code: true if the quote was found on a page the agent opened. */
+  quote_verified?: boolean;
 }
 
 export type Difficulty = "easy" | "medium" | "hard" | "gated";

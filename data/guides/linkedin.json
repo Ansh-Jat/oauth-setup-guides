@@ -4,7 +4,7 @@
   "website": "https://linkedin.com",
   "scope_of_guide": "LinkedIn app: self-serve member posting, plus company-Page management through the vetted Community Management API",
   "generated_by": "curated",
-  "last_checked": "2026-12-05",
+  "last_checked": "2026-12-06",
   "portal_url": "https://www.linkedin.com/developers/apps",
   "authorize_url": "https://www.linkedin.com/oauth/v2/authorization",
   "paths": [
@@ -46,6 +46,17 @@
   },
   "requirements": [
     {
+      "text": "A LinkedIn company Page you can get a super admin to approve, before you can create the app at all. If you have none, you must create one first. Individual developers get a default Page only for specific products (e.g. the EEA Member Data Portability API).",
+      "evidence": {
+        "type": "tested",
+        "sources": [
+          "https://www.linkedin.com/developers/apps/new",
+          "https://www.linkedin.com/help/linkedin/answer/a548360/"
+        ],
+        "note": "Seen on the create-app form and LinkedIn Help, 2026-12-06."
+      }
+    },
+    {
       "text": "A LinkedIn company Page associated with the app, verified by a Page admin.",
       "evidence": {
         "type": "sourced",
@@ -74,6 +85,17 @@
     }
   ],
   "gotchas": [
+    {
+      "text": "Page association is permanent and needs a Page super admin to approve within 30 days. If your company later rebrands or the Page is deactivated, you must create new apps (and users reconnect).",
+      "severity": "warning",
+      "evidence": {
+        "type": "tested",
+        "sources": [
+          "https://www.linkedin.com/help/linkedin/answer/a548360/"
+        ],
+        "note": "From LinkedIn Help, read during the hands-on attempt."
+      }
+    },
     {
       "text": "Community Management API must be the only product on its developer app, so you'll run two LinkedIn apps (and two Composio auth configs) if you need both member posting and Page management.",
       "severity": "warning",
@@ -176,7 +198,18 @@
       "url": "https://docs.composio.dev/toolkits/linkedin"
     }
   ],
-  "checks": [],
+  "checks": [
+    {
+      "label": "Opened LinkedIn create-app form",
+      "result": "pass",
+      "detail": "2026-12-06, signed-in personal account: form requires app name, company Page (permanent), logo, and API Terms agreement. Stopped before creating, because no company Page of ours exists to link."
+    },
+    {
+      "label": "Guide correction",
+      "result": "info",
+      "detail": "The first version said you associate a company Page; it missed that you need one BEFORE creating the app, and that a Page super admin must approve the link within 30 days."
+    }
+  ],
   "steps": [
     {
       "title": "Decide what your agent needs",
@@ -194,16 +227,17 @@
     },
     {
       "title": "Create the app, linked to your company Page",
-      "detail": "linkedin.com/developers/apps → Create app. You must associate a LinkedIn company Page; a Page admin must verify the app.",
+      "detail": "linkedin.com/developers/apps/new. Required: app name, a LinkedIn company Page (search by name or URL; it cannot be a member profile), an app logo, and ticking agreement to LinkedIn API Terms of Use. Privacy policy URL is optional at this point. The Page link is permanent (shown on the form: \"This action can’t be undone once the app is saved\"), and a Page super admin must approve it.",
       "owner": "you",
       "stage": "testing",
-      "est_time": "10 min",
+      "est_time": "10 min (+ up to 30 days for Page admin approval)",
       "evidence": {
-        "type": "sourced",
+        "type": "tested",
         "sources": [
-          "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review",
-          "https://learn.microsoft.com/en-ca/linkedin/shared/linkedin-api-partner-support-guide"
-        ]
+          "https://www.linkedin.com/developers/apps/new",
+          "https://www.linkedin.com/help/linkedin/answer/a548360/"
+        ],
+        "note": "Opened the real create-app form on 2026-12-06 and read LinkedIn Help on Page association; did not create the app (would need a company Page we administer)."
       }
     },
     {

@@ -10,6 +10,10 @@ const evidence = {
         "sourced = an OFFICIAL provider page you actually opened says this (list it in sources). reported = community forums, blogs or third-party posts say it (list them). inferred = your own reasoning, no direct source.",
     },
     sources: { type: "array", items: { type: "string" }, description: "Exact URLs you opened that support the claim." },
+    quote: {
+      type: "string",
+      description: "Required for sourced: copy 8–25 consecutive words VERBATIM from the cited page that support the claim. Code checks this text is on the page; paraphrases fail the check.",
+    },
     note: { type: "string", description: "Why uncertain, or a nuance about the source (e.g. sources conflict)." },
   },
   required: ["type"],
