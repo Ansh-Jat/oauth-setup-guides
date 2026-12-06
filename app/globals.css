@@ -267,3 +267,16 @@ main { max-width: 760px; margin: 0 auto; padding: 0 20px 72px; }
 .cb-byo { background: #ecebe6; color: var(--ink-2); }
 .cb-unlisted { background: transparent; color: var(--ink-3); border: 1px dashed var(--line); }
 .card .cbadge { margin-bottom: 10px; }
+
+/* Benchmark */
+.bm-headline { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 18px 0 8px; }
+.bm-box { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+.bm-k { font-size: 13px; color: var(--ink-3); margin-bottom: 6px; }
+.bm-v { font-size: 20px; margin-bottom: 4px; }
+.bm-dots { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: 6px; }
+.bm-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; }
+.bm-C { background: #2f8f5b; }
+.bm-P { background: #d9a520; }
+.bm-M { background: transparent; border: 1.5px solid #b9b4ab; width: 9px; height: 9px; }
+.bm-X { background: #c2412d; }
+.small { font-size: 13px; }

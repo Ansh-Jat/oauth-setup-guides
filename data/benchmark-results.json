@@ -1,0 +1,38 @@
+{
+  "judged": "2026-12-06",
+  "judge": "Claude (web fetch reader), same prompt for every page: COVERED / PARTIAL / MISSING / CONTRADICTS per fact",
+  "scoring": "covered = 1, partial = 0.5, missing or contradicts = 0",
+  "planning": {
+    "about": "Test A: facts that change a launch plan (limits, reviews, timelines, blockers). We wrote this list before scoring.",
+    "apps": {
+      "slack":      { "composio": "PMMMMM", "ours": "CCCCCC" },
+      "gmail":      { "composio": "PPMMCP", "ours": "CCCCCC" },
+      "github":     { "composio": "MPMCC",  "ours": "CCCCC" },
+      "notion":     { "composio": "PMPCC",  "ours": "CCCCC" },
+      "hubspot":    { "composio": "MMMMM",  "ours": "CCCCC" },
+      "linkedin":   { "composio": "PMMMM",  "ours": "CCCCC" },
+      "outlook":    { "composio": "MMCCC",  "ours": "CCCCC" },
+      "calendly":   { "composio": "MMPMMM", "ours": "CCCCCC" },
+      "salesforce": { "composio": "XMMMC",  "ours": "CCCCC" }
+    }
+  },
+  "setup": {
+    "about": "Test B: the judge picked the 5 most important setup facts from each Composio guide; we then checked our guide for them. Composio covers its own list by construction.",
+    "apps": {
+      "slack":      { "facts": ["Add Composio's redirect URL in Slack exactly", "Use Bot Token Scopes", "Client ID/Secret from Basic Information", "Verification Token needed for Slack triggers", "Pick only needed scopes, e.g. chat:write, channels:history"], "ours": "CPCMP" },
+      "gmail":      { "facts": ["Enable the Gmail API first", "Web application client + exact redirect URI", "Internal vs External audience, test users", "gmail.readonly is restricted: verification + assessment", "Testing authorizations expire after 7 days; check Active"], "ours": "CCCCP" },
+      "github":     { "facts": ["Register under Developer settings > OAuth Apps", "Use the v3 callback; v1 is outdated", "Client secret shown once", "Device Flow only for headless/CLI", "Toggle own credentials; minimal scopes"], "ours": "PCCMP" },
+      "notion":     { "facts": ["Public integration for OAuth", "Exact v3 redirect URI, no trailing slash", "Capabilities instead of scopes", "Composio: OAuth2 + own developer auth", "Internal token shown once; shared pages only"], "ours": "CPPPP" },
+      "hubspot":    { "facts": ["Developer account, then create a public app", "Client ID/Secret from Auth tab", "Add the v3 redirect URL", "Composio: OAuth2 + own developer auth", "Base URL api.hubapi.com; copy ac_ ID"], "ours": "PCPMM" },
+      "linkedin":   { "facts": ["Create app, copy credentials from Auth tab", "Authorized Redirect URI under Auth", "Auth type OAuth2; Bearer not supported", "Own developer auth checkbox", "Default scopes, editable later; ac_ ID"], "ours": "PCMPP" },
+      "outlook":    { "facts": ["Any Entra tenant + personal accounts, Web redirect", "Paste redirect URI exactly", "Copy the secret Value, not the Secret ID", "Minimal Graph permissions (Mail.Read, Mail.Send)", "Personal accounts lack org-only scopes"], "ours": "CPMCC" },
+      "calendly":   { "facts": ["Exact v3 redirect URI", "Developer Portal > My Apps, Web, Sandbox first", "Paste credentials into Composio", "Composio: OAuth2 + own developer auth", "Scope names: events:read, webhook_subscriptions:write …"], "ours": "CPCPX" },
+      "salesforce": { "facts": ["v3 callback URL", "The four Composio IP addresses", "Wait 30–45 min before enforcing the refresh-token IP allowlist", "Scopes full, api, refresh_token; keep Require Secret", "My Domain subdomain without .salesforce.com"], "ours": "CPMXC" }
+    }
+  },
+  "disagreements": [
+    { "app": "salesforce", "side": "composio", "text": "Composio's guide says new Connected Apps can still be created with a settings toggle. Salesforce's own docs say creation is restricted from Spring '26 and re-enabling needs Salesforce Support.", "source": "https://developer.salesforce.com/docs/atlas.en-us.pkg1_dev.meta/pkg1_dev/connected_apps.htm" },
+    { "app": "calendly", "side": "ours", "text": "Our guide says two scope names in Composio's list don't match the scopes Calendly's create-app form offered when we tested it (scheduled_events:read, webhooks:write). Re-check before relying on either.", "source": null },
+    { "app": "salesforce", "side": "ours", "text": "Composio requires the 'full' scope; our guide recommends api + refresh_token and treats 'full' as a testing shortcut. A judgment call on least privilege, not a factual error on either side.", "source": null }
+  ]
+}

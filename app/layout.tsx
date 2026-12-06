@@ -14,6 +14,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <a href="/" className="brand">OAuth <span>Runway</span></a>
           <div>
             <a href="/#all-apps">All apps</a>
+            <a href="/benchmark">Benchmark</a>
             <a href="/about">How it works</a>
           </div>
         </nav>

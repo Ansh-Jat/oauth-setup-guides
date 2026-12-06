@@ -7,6 +7,14 @@
 - Index: 100 OAuth apps. 8 hand-checked guides (5 with hands-on tests) chosen to cover every kind of setup path: GitHub and Notion (easy), Slack, HubSpot and Microsoft Outlook (medium), Gmail (hard), LinkedIn company Pages (gated).
 - Live: type any other app name or website, and a research agent investigates it in 1–3 minutes, streaming its progress, then publishes a guide with a permanent link.
 
+## Benchmark vs Composio's own guides
+
+We compared our guides with composio.dev/auth/* for 9 apps, in both directions, with the same LLM judge and prompt ([/benchmark](https://oauth-setup-guides-ten.vercel.app/benchmark)):
+
+- **Test A, planning facts (our list, committed before scoring):** ours 100%, Composio 28%. Composio's walkthroughs don't mention install caps, rate limits for unlisted apps, review timelines or publisher verification.
+- **Test B, setup facts (picked by the judge from Composio's pages):** ours 60%. Our gaps are mostly the Composio-dashboard steps (OAuth2, "Use your own developer authentication", the ac_ ID) and a few details like Slack's Verification Token and Azure's secret Value vs Secret ID.
+- Found one stale instruction in Composio's Salesforce guide (Connected Apps toggle; Salesforce now requires a Support request).
+
 ## The problem, as I understood it
 
 A developer building an agent on Composio can start on Composio's managed OAuth app, but will usually need their **own** OAuth app: to show their brand on the consent screen, use custom scopes, get their own rate limits, or because no managed app exists. Registering one is often 10 minutes of work. Getting it approved for *every* user can be 10 weeks. Provider docs describe the steps but hide the timeline, so developers can't plan a launch.

@@ -47,6 +47,9 @@ export default function About() {
         The agent deliberately does <i>not</i> create accounts or apps at providers on the developer's behalf. That needs the developer's logins and acceptance of legal terms, which are the steps guides mark as <i>You</i>.
       </p>
 
+      <h2>Benchmark</h2>
+      <p>We compared our guides with Composio&apos;s own setup guides in both directions. <a href="/benchmark">See the results and caveats</a>.</p>
+
       <h2 id="verification">What we verified, corrected, and couldn't verify</h2>
       <p>Library guides were researched with agents against official docs and then checked by hand. Notable findings:</p>
       <table>
