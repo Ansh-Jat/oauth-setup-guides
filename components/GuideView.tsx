@@ -1,5 +1,15 @@
-import type { Evidence, Guide, Step } from "@/lib/types";
+import type { Evidence, EvidenceType, Guide, Step } from "@/lib/types";
 import { ShareBar } from "./ShareBar";
+import { DraftBlock } from "./DraftBlock";
+
+/** Display name + CSS key for each evidence type ("uncertain" is legacy → inferred). */
+export const EV: Record<EvidenceType, { label: string; key: string }> = {
+  tested: { label: "Tested", key: "tested" },
+  sourced: { label: "Documented", key: "sourced" },
+  reported: { label: "Reported", key: "reported" },
+  inferred: { label: "Inferred", key: "inferred" },
+  uncertain: { label: "Inferred", key: "inferred" },
+};
 
 const DIFF: Record<string, string> = {
   easy: "Self-serve, no review",
@@ -17,12 +27,12 @@ function host(u: string) {
 /** Compact evidence: one pill + first source. Extra sources and the note fold into "why". */
 export function EvidenceChip({ e }: { e?: Evidence }) {
   if (!e) return null;
-  const label = e.type === "tested" ? "Tested" : e.type === "sourced" ? "Sourced" : "Uncertain";
+  const meta = EV[e.type] ?? EV.inferred;
   const [first, ...rest] = e.sources || [];
   const more = Boolean(e.note || rest.length);
   return (
-    <div className={`ev ev-${e.type}`}>
-      <span className="ev-label">{label}</span>
+    <div className={`ev ev-${meta.key}`}>
+      <span className="ev-label">{meta.label}</span>
       {first && <a href={first} target="_blank" rel="noreferrer" className="ev-src">{host(first)}</a>}
       {more && (
         <details className="ev-more">
@@ -72,7 +82,9 @@ export function GuideView({ g, shareUrl }: { g: Guide; shareUrl?: string }) {
   const watchOut = g.gotchas.filter((x) => x.severity !== "info");
   const fyi = g.gotchas.filter((x) => x.severity === "info");
   const all = [g.verdict.evidence, ...g.steps.map((s) => s.evidence), ...g.requirements.map((r) => r.evidence), ...g.gotchas.map((r) => r.evidence), ...g.blockers.map((r) => r.evidence)];
-  const n = (t: string) => all.filter((e) => e?.type === t).length;
+  const n = (k: string) => all.filter((e) => e && (EV[e.type] ?? EV.inferred).key === k).length;
+  const paths = g.paths ?? [];
+  const rec = paths.find((p) => p.recommended);
 
   return (
     <article className="guide">
@@ -80,6 +92,12 @@ export function GuideView({ g, shareUrl }: { g: Guide; shareUrl?: string }) {
         <p className="kicker">{g.generated_by === "curated" ? "Library guide" : "Generated live by agent"} · checked {g.last_checked}</p>
         <h1>{g.app_name}</h1>
         <p className="scope">{g.scope_of_guide}</p>
+        {g.generated_by === "live-agent" && (
+          <p className="unreviewed">
+            Written by the research agent on {g.last_checked} and not yet reviewed by a person. Guides are reused for 30 days.{" "}
+            <a href={`/generate?app=${encodeURIComponent(g.app_name)}&fresh=1`}>Research again</a>
+          </p>
+        )}
       </header>
 
       <section className={`verdict diff-${g.verdict.difficulty}`} aria-label="Verdict">
@@ -105,9 +123,32 @@ export function GuideView({ g, shareUrl }: { g: Guide; shareUrl?: string }) {
       <div className="guide-tools">
         <ShareBar g={g} shareUrl={shareUrl} />
         <p className="evidence-bar">
-          {n("tested")} tested · {n("sourced")} sourced · {n("uncertain")} uncertain <a href="/about#evidence">what's this?</a>
+          {n("tested")} tested · {n("sourced")} documented · {n("reported")} reported · {n("inferred")} inferred <a href="/about#evidence">what's this?</a>
         </p>
       </div>
+
+      {paths.length > 1 && (
+        <section>
+          <h2>Choose your path</h2>
+          <div className="paths">
+            {paths.map((p, i) => (
+              <div key={i} className={`path${p.recommended ? " rec" : ""}`}>
+                <div className="path-top">
+                  <strong>{p.name}</strong>
+                  {p.recommended && <span className="rec-tag">Recommended</span>}
+                  <span className={`diff diff-${p.difficulty}`}>{p.difficulty}</span>
+                </div>
+                <dl>
+                  <div><dt>Who can connect</dt><dd>{p.who_can_connect}</dd></div>
+                  <div><dt>Provider wait</dt><dd>{p.wait}</dd></div>
+                </dl>
+                <p>{p.note}</p>
+              </div>
+            ))}
+          </div>
+          {rec && <p className="muted small">The verdict above and the steps below are for the recommended path: <b>{rec.name}</b>.</p>}
+        </section>
+      )}
 
       {testing.length > 0 && (
         <section>
@@ -119,6 +160,13 @@ export function GuideView({ g, shareUrl }: { g: Guide; shareUrl?: string }) {
         <section>
           <h2>2. Get it working for every user</h2>
           <StepList steps={prod} start={testing.length + 1} />
+        </section>
+      )}
+
+      {(g.drafts?.length ?? 0) > 0 && (
+        <section>
+          <h2>Ready-to-use drafts <small className="muted">written by the agent for you</small></h2>
+          {g.drafts!.map((d, i) => <DraftBlock key={i} d={d} />)}
         </section>
       )}
 

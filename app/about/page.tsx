@@ -16,6 +16,9 @@ export default function About() {
         <li><b>Difficulty means the gate, not the number of clicks.</b> Easy = self-serve. Medium = works now, a review or limit applies before broad launch. Hard = mandatory multi-week verification. Gated = the provider must approve you before the API works.</li>
         <li><b>Agent vs you on every step.</b> Steps are labelled <i>Agent</i>, <i>You</i> or <i>Wait</i>. Agents can research, draft policies and justifications, choose minimal scopes and check configs. Humans must log in, accept terms, verify identity, pay, and record videos.</li>
         <li><b>Composio-aware.</b> Each guide says whether a managed OAuth app exists (so you can launch today and switch later) and where Composio's redirect URI goes.</li>
+        <li><b>Paths, not one answer.</b> Difficulty depends on how you ship: an internal Slack app is easy, a Marketplace listing is hard. Each guide compares 2–3 paths by who can connect and the provider wait, and the headline rating is the recommended path's rating.</li>
+        <li><b>Drafts, not just advice.</b> Each guide includes text an agent wrote for the hardest step (scope justification, reviewer test steps, admin-consent email), ready to paste.</li>
+        <li><b>A 100-app index that gets cheaper over time.</b> Checked guides open instantly; agent guides are reused for 30 days and clearly marked unreviewed; anything else is researched on demand.</li>
         <li><b>Shareable.</b> Every guide has a link plus Copy-as-Markdown, so it can go into a Slack thread, Notion page or Jira ticket.</li>
       </ul>
 
@@ -24,8 +27,9 @@ export default function About() {
         <thead><tr><th>Label</th><th>Means</th></tr></thead>
         <tbody>
           <tr><td><span className="ev ev-tested"><span className="ev-label">Tested</span></span></td><td>We did it: a hands-on setup attempt in a real account, or an automated probe of the provider's live endpoint.</td></tr>
-          <tr><td><span className="ev ev-sourced"><span className="ev-label">Sourced</span></span></td><td>A page we opened says so; the link is attached. For live guides, the server checks that the agent actually opened every page it cites. Otherwise the claim is automatically downgraded.</td></tr>
-          <tr><td><span className="ev ev-uncertain"><span className="ev-label">Uncertain</span></span></td><td>Inferred, from community reports, or sources conflict. Treat as a hypothesis; the note says why.</td></tr>
+          <tr><td><span className="ev ev-sourced"><span className="ev-label">Documented</span></span></td><td>The provider's official docs say so; the link is attached. For live guides, code checks that the agent actually opened every page it cites. Otherwise the claim is automatically downgraded to Inferred.</td></tr>
+          <tr><td><span className="ev ev-reported"><span className="ev-label">Reported</span></span></td><td>From community forums, blogs or third-party posts. Useful for real-world wait times; not official.</td></tr>
+          <tr><td><span className="ev ev-inferred"><span className="ev-label">Inferred</span></span></td><td>Our reasoning or an estimate, with no direct source (e.g. effort hours). Treat as a hypothesis; the note says why.</td></tr>
         </tbody>
       </table>
 
@@ -33,7 +37,7 @@ export default function About() {
       <ol>
         <li><b>Research.</b> Claude with web search and web fetch looks for the provider's app-registration, scopes, distribution, review, partner-program and rate-limit docs, guided by a checklist of the things that change timelines.</li>
         <li><b>Structured output.</b> The agent must submit the guide through a strict schema: every claim carries evidence, and every step has an owner and a stage.</li>
-        <li><b>Citation audit (deterministic code, not the model).</b> Every "sourced" claim is matched against the pages the agent actually opened. Claims citing pages it never saw are downgraded to uncertain.</li>
+        <li><b>Citation audit (deterministic code, not the model).</b> Every "sourced" claim is matched against the pages the agent actually opened. Claims citing pages it never saw are downgraded to inferred.</li>
         <li><b>Live probes.</b> The server calls the provider's authorization endpoint with a fake client ID (a live endpoint rejects it with an error), looks for an OAuth discovery document, and checks that source links resolve.</li>
         <li><b>Save and share.</b> The guide gets a permanent link.</li>
       </ol>
@@ -46,8 +50,9 @@ export default function About() {
       <table>
         <thead><tr><th>Finding</th><th>What we did</th></tr></thead>
         <tbody>
+          <tr><td><b>Calibration: one rule for the headline rating.</b> Slack was "medium" while its recommended path (Marketplace, needed by channel-reading agents) is hard; LinkedIn looked "easy" in lists though company Pages are gated.</td><td>The headline rating now always equals the recommended path's rating (Slack → hard), and list cards show the full range, e.g. "easy → gated".</td></tr>
           <tr><td><b>The live agent corrected our Slack guide.</b> Given only "slack.com", it found three 2026 changelogs we had missed, including that Marketplace review now requires 10+ active workspace installs, and that low-usage submissions get a 30-day lockout.</td><td>Added a step, a blocker-level chicken-and-egg gotcha and a new blocker fix. It's also our best evidence that the agent is useful: it beat the hand-written version on recency.</td></tr>
-          <tr><td><b>Live agent spot-check (Zoom).</b> We checked its claim that Composio offers managed Zoom OAuth against Composio's Zoom toolkit page: confirmed. It marked Zoom's review duration (not published) as uncertain, citing DevForum posts, which is the right call.</td><td>No correction needed. The citation audit showed 27/28 sourced claims backed by pages the agent opened.</td></tr>
+          <tr><td><b>Live agent spot-check (Zoom).</b> We checked its claim that Composio offers managed Zoom OAuth against Composio's Zoom toolkit page: confirmed. It marked Zoom's review duration (not published) as unofficial, citing DevForum posts, which is the right call.</td><td>No correction needed. The citation audit showed 27/28 sourced claims backed by pages the agent opened.</td></tr>
           <tr><td><b>Agent robustness.</b> In 2 of our first 3 live runs the model returned part of the guide in the wrong format (lists as text strings, once broken markup).</td><td>Added server-side repair and validation; a malformed guide is sent back to the agent with the error to fix instead of crashing.</td></tr>
           <tr><td><b>Hands-on: GitHub's docs are behind its product.</b> Docs say OAuth Apps get one callback URL; registering a real app showed a form accepting up to 10 redirect URIs, wildcard matching and expiring tokens.</td><td>Corrected the guide to match the live form; the docs-vs-product conflict is marked tested.</td></tr>
           <tr><td><b>Hands-on: white-labeling isn't complete.</b> With our own GitHub app the consent screen showed our name, but also "redirects to backend.composio.dev" and "created less than a day ago · fewer than 10 users".</td><td>Added as a warning: users still see Composio's domain unless you proxy the callback.</td></tr>
@@ -59,7 +64,7 @@ export default function About() {
           <tr><td><b>Composio's auth-guide index vs toolkit docs.</b> composio.dev/auth titles suggest GitHub/Notion/LinkedIn are bring-your-own; the toolkit docs say managed OAuth is available.</td><td>Trusted the toolkit docs (they describe auth methods directly). HubSpot left as unknown.</td></tr>
           <tr><td><b>Notion docs disagree on review.</b> One page says public integrations need review "before publishing"; newer pages say review is only for Marketplace listing.</td><td>Trusted the newer authorization docs; flagged the conflict in the guide.</td></tr>
           <tr><td><b>LinkedIn isn't uniformly gated.</b> Composio's default scopes are self-serve; only organization scopes need the vetted Community Management API.</td><td>Reframed the guide around which scopes you need.</td></tr>
-          <tr><td><b>Durations that providers don't publish</b>: CASA assessment, LinkedIn tiers, HubSpot listing, Microsoft Partner verification.</td><td>Shown as "Not published" or as community-reported ranges marked uncertain, never as firm numbers.</td></tr>
+          <tr><td><b>Durations that providers don't publish</b>: CASA assessment, LinkedIn tiers, HubSpot listing, Microsoft Partner verification.</td><td>Shown as "Not published" or as community ranges marked Reported, never as firm numbers.</td></tr>
         </tbody>
       </table>
 

@@ -7,6 +7,30 @@
   "last_checked": "2026-12-05",
   "portal_url": "https://app.notion.com/developers/connections",
   "authorize_url": "https://api.notion.com/v1/oauth/authorize",
+  "paths": [
+    {
+      "name": "Internal integration",
+      "difficulty": "easy",
+      "who_can_connect": "Only your own workspace",
+      "wait": "None",
+      "note": "Uses a static token, not OAuth. Fine for dogfooding, not for customers."
+    },
+    {
+      "name": "Public integration (OAuth)",
+      "recommended": true,
+      "difficulty": "easy",
+      "who_can_connect": "Anyone, in any workspace",
+      "wait": "None",
+      "note": "Choose 'Any workspace' at creation; it can't be changed later."
+    },
+    {
+      "name": "Marketplace listing",
+      "difficulty": "medium",
+      "who_can_connect": "Anyone, plus discovery in Notion's Marketplace",
+      "wait": "Security review; duration not published",
+      "note": "Optional, for distribution only."
+    }
+  ],
   "verdict": {
     "difficulty": "easy",
     "headline": "Create a public integration and users can connect right away. Notion's security review applies only if you want a Marketplace listing.",
@@ -14,30 +38,90 @@
     "time_to_production": "Same day (review only for Marketplace listing)",
     "hands_on_effort": "~20 minutes",
     "cost": "None",
-    "evidence": { "type": "sourced", "sources": ["https://developers.notion.com/guides/authorization/overview", "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"], "note": "Notion says authorization can start once client credentials and redirect URI are configured; Marketplace review is not required." }
+    "evidence": {
+      "type": "sourced",
+      "sources": [
+        "https://developers.notion.com/guides/authorization/overview",
+        "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"
+      ],
+      "note": "Notion says authorization can start once client credentials and redirect URI are configured; Marketplace review is not required."
+    }
   },
   "summary": "Notion is self-serve. The one decision that matters: choose 'Any workspace' (public) when creating the integration. Scoped OAuth integrations are limited to workspaces you pick, and you can't convert one later; you have to create a new integration.",
-  "composio": { "managed_oauth": "yes", "note": "Composio's Notion toolkit lists 'Composio-managed OAuth available' (plus API key). Bring your own to show your name on Notion's consent page." },
-  "steps": [
-    { "title": "Create a public integration", "detail": "In Notion's Developer portal → Build → Connections, create a new integration and set installation scope to 'Any workspace'.", "owner": "you", "stage": "testing", "est_time": "5 min", "evidence": { "type": "sourced", "sources": ["https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview", "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"] } },
-    { "title": "Fill in company details and redirect URI", "detail": "Add company name, website, privacy policy and terms URLs, support email, and the Redirect URI from your Composio auth config.", "owner": "agent", "stage": "testing", "est_time": "10 min", "evidence": { "type": "uncertain", "note": "Field list from n8n/DataGrail setup docs and older Notion pages; the current portal form may differ." } },
-    { "title": "Set capabilities", "detail": "Choose read/update/insert content and user-info capabilities that match your agent's tools.", "owner": "agent", "stage": "testing", "est_time": "3 min", "evidence": { "type": "uncertain", "note": "Third-party setup docs mention capabilities; not confirmed on the current portal." } },
-    { "title": "Copy client ID and secret into Composio", "detail": "Configuration tab → OAuth client ID and client secret → paste into a Composio custom auth config for Notion.", "owner": "you", "stage": "testing", "est_time": "2 min", "evidence": { "type": "sourced", "sources": ["https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"] } },
-    { "title": "Test: users pick pages during consent", "detail": "Connect your own workspace. During OAuth, the user chooses which pages to share. The agent can only see those pages (and pages later shared with the integration).", "owner": "you", "stage": "testing", "est_time": "5 min", "evidence": { "type": "sourced", "sources": ["https://developers.notion.com/guides/get-started"] } },
-    { "title": "(Optional) Apply for Marketplace listing", "detail": "Only if you want discovery in Notion's Marketplace. Requires a Notion security review. No published timeline.", "owner": "wait", "stage": "production", "est_time": "Not published", "evidence": { "type": "sourced", "sources": ["https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"] } }
-  ],
+  "composio": {
+    "managed_oauth": "yes",
+    "note": "Composio's Notion toolkit lists 'Composio-managed OAuth available' (plus API key). Bring your own to show your name on Notion's consent page."
+  },
   "requirements": [
-    { "text": "A Notion workspace where you're an owner/admin to create the integration.", "evidence": { "type": "uncertain", "note": "Typical requirement; not confirmed for the new Developer portal." } },
-    { "text": "Public privacy policy and terms URLs for a public integration.", "evidence": { "type": "uncertain", "note": "Seen in older docs and third-party guides." } }
+    {
+      "text": "A Notion workspace where you're an owner/admin to create the integration.",
+      "evidence": {
+        "type": "inferred",
+        "note": "Typical requirement; not confirmed for the new Developer portal."
+      }
+    },
+    {
+      "text": "Public privacy policy and terms URLs for a public integration.",
+      "evidence": {
+        "type": "inferred",
+        "note": "Seen in older docs and third-party guides."
+      }
+    }
   ],
   "gotchas": [
-    { "text": "Installation scope is fixed at creation. A scoped OAuth integration can't be made public later; you'd create a new one, and existing users must re-authorize.", "severity": "warning", "evidence": { "type": "sourced", "sources": ["https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"] } },
-    { "text": "Each user authorizes separately, even in the same workspace. A teammate's connection doesn't cover others.", "severity": "info", "evidence": { "type": "sourced", "sources": ["https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"] } },
-    { "text": "'Connected but sees nothing': the agent only sees pages the user selected during consent or shared later.", "severity": "warning", "evidence": { "type": "sourced", "sources": ["https://developers.notion.com/guides/get-started"] } },
-    { "text": "Notion's docs disagree on whether review is needed. Older pages say public integrations need review 'before publishing'; current pages say review is only for Marketplace listing. We trust the current pages.", "severity": "info", "evidence": { "type": "sourced", "sources": ["https://developers.notion.com/guides/get-started", "https://developers.notion.com/guides/authorization/overview"] } }
+    {
+      "text": "Installation scope is fixed at creation. A scoped OAuth integration can't be made public later; you'd create a new one, and existing users must re-authorize.",
+      "severity": "warning",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+        ]
+      }
+    },
+    {
+      "text": "Each user authorizes separately, even in the same workspace. A teammate's connection doesn't cover others.",
+      "severity": "info",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"
+        ]
+      }
+    },
+    {
+      "text": "'Connected but sees nothing': the agent only sees pages the user selected during consent or shared later.",
+      "severity": "warning",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://developers.notion.com/guides/get-started"
+        ]
+      }
+    },
+    {
+      "text": "Notion's docs disagree on whether review is needed. Older pages say public integrations need review 'before publishing'; current pages say review is only for Marketplace listing. We trust the current pages.",
+      "severity": "info",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://developers.notion.com/guides/get-started",
+          "https://developers.notion.com/guides/authorization/overview"
+        ]
+      }
+    }
   ],
   "blockers": [
-    { "problem": "Agent returns empty results after a successful connection", "what_to_do": "Ask the user to share the relevant pages/databases with your integration (••• → Connections), or reconnect and select more pages.", "evidence": { "type": "sourced", "sources": ["https://developers.notion.com/guides/get-started"] } }
+    {
+      "problem": "Agent returns empty results after a successful connection",
+      "what_to_do": "Ask the user to share the relevant pages/databases with your integration (••• → Connections), or reconnect and select more pages.",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://developers.notion.com/guides/get-started"
+        ]
+      }
+    }
   ],
   "agent_can_do": [
     "Draft privacy policy and terms text and the integration description",
@@ -54,11 +138,110 @@
     "Marketplace security review duration: not published."
   ],
   "sources": [
-    { "title": "Public integrations overview", "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview" },
-    { "title": "Authorization overview", "url": "https://developers.notion.com/guides/authorization/overview" },
-    { "title": "OAuth integrations overview", "url": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview" },
-    { "title": "Get started (older wording on review)", "url": "https://developers.notion.com/guides/get-started" },
-    { "title": "Composio Notion toolkit", "url": "https://docs.composio.dev/toolkits/notion" }
+    {
+      "title": "Public integrations overview",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"
+    },
+    {
+      "title": "Authorization overview",
+      "url": "https://developers.notion.com/guides/authorization/overview"
+    },
+    {
+      "title": "OAuth integrations overview",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+    },
+    {
+      "title": "Get started (older wording on review)",
+      "url": "https://developers.notion.com/guides/get-started"
+    },
+    {
+      "title": "Composio Notion toolkit",
+      "url": "https://docs.composio.dev/toolkits/notion"
+    }
   ],
-  "checks": []
+  "checks": [],
+  "steps": [
+    {
+      "title": "Create a public integration",
+      "detail": "In Notion's Developer portal → Build → Connections, create a new integration and set installation scope to 'Any workspace'.",
+      "owner": "you",
+      "stage": "testing",
+      "est_time": "5 min",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+          "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+        ]
+      }
+    },
+    {
+      "title": "Fill in company details and redirect URI",
+      "detail": "Add company name, website, privacy policy and terms URLs, support email, and the Redirect URI from your Composio auth config.",
+      "owner": "agent",
+      "stage": "testing",
+      "est_time": "10 min",
+      "evidence": {
+        "type": "inferred",
+        "note": "Field list from n8n/DataGrail setup docs and older Notion pages; the current portal form may differ."
+      }
+    },
+    {
+      "title": "Set capabilities",
+      "detail": "Choose read/update/insert content and user-info capabilities that match your agent's tools.",
+      "owner": "agent",
+      "stage": "testing",
+      "est_time": "3 min",
+      "evidence": {
+        "type": "inferred",
+        "note": "Third-party setup docs mention capabilities; not confirmed on the current portal."
+      }
+    },
+    {
+      "title": "Copy client ID and secret into Composio",
+      "detail": "Configuration tab → OAuth client ID and client secret → paste into a Composio custom auth config for Notion.",
+      "owner": "you",
+      "stage": "testing",
+      "est_time": "2 min",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+        ]
+      }
+    },
+    {
+      "title": "Test: users pick pages during consent",
+      "detail": "Connect your own workspace. During OAuth, the user chooses which pages to share. The agent can only see those pages (and pages later shared with the integration).",
+      "owner": "you",
+      "stage": "testing",
+      "est_time": "5 min",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://developers.notion.com/guides/get-started"
+        ]
+      }
+    },
+    {
+      "title": "(Optional) Apply for Marketplace listing",
+      "detail": "Only if you want discovery in Notion's Marketplace. Requires a Notion security review. No published timeline.",
+      "owner": "wait",
+      "stage": "production",
+      "est_time": "Not published",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"
+        ]
+      }
+    }
+  ],
+  "drafts": [
+    {
+      "title": "In-product hint: which pages to share",
+      "purpose": "Show right after the user connects Notion, to prevent 'connected but sees nothing'.",
+      "content": "Almost done! On the next Notion screen, pick the pages and databases you want [Your product] to work with. It can only see what you select. You can add more later from any page: ••• → Connections → [Your app name]."
+    }
+  ]
 }

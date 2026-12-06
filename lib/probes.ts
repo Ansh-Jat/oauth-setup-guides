@@ -21,7 +21,7 @@ function allEvidence(g: Guide): Evidence[] {
 
 /**
  * Deterministic evidence audit: a "sourced" claim must cite a page the agent actually opened
- * (or at least saw in search results). Otherwise it is downgraded to "uncertain".
+ * (or at least saw in search results). Otherwise it is downgraded to "inferred".
  * Mutates the guide.
  */
 export function auditCitations(g: Guide, fetched: Set<string>, seen: Set<string>): Check[] {
@@ -40,7 +40,7 @@ export function auditCitations(g: Guide, fetched: Set<string>, seen: Set<string>
       ev.note = [ev.note, "Backed by a search-result snippet; the agent did not open the full page."].filter(Boolean).join(" ");
     } else {
       downgraded++;
-      ev.type = "uncertain";
+      ev.type = "inferred";
       ev.note = [ev.note, "Downgraded automatically: the cited page was never opened by the agent."].filter(Boolean).join(" ");
     }
   }
@@ -49,7 +49,7 @@ export function auditCitations(g: Guide, fetched: Set<string>, seen: Set<string>
     {
       label: "Citation audit",
       result: downgraded === 0 ? "pass" : "info",
-      detail: `${sourced} sourced claims: ${fullyRead} backed by pages the agent read in full, ${snippetOnly} by search snippets only, ${downgraded} downgraded to uncertain because the cited page was never opened.`,
+      detail: `${sourced} sourced claims: ${fullyRead} backed by pages the agent read in full, ${snippetOnly} by search snippets only, ${downgraded} downgraded to inferred because the cited page was never opened.`,
     },
   ];
 }

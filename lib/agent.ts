@@ -32,13 +32,14 @@ function parseMaybe(v: any) {
   return v;
 }
 
-const LIST_FIELDS = ["steps", "requirements", "gotchas", "blockers", "agent_can_do", "you_must_do", "open_questions", "sources"];
+const LIST_FIELDS = ["paths", "drafts", "steps", "requirements", "gotchas", "blockers", "agent_can_do", "you_must_do", "open_questions", "sources"];
 
 function fixEvidence(e: any) {
   e = parseMaybe(e);
-  if (!e || typeof e !== "object") return { type: "uncertain", note: "No evidence given." };
-  if (!["sourced", "uncertain", "tested"].includes(e.type)) e.type = "uncertain";
+  if (!e || typeof e !== "object") return { type: "inferred", note: "No evidence given." };
+  if (e.type === "uncertain") e.type = "inferred";
   if (e.type === "tested") e.type = "sourced"; // only humans/probes may mark "tested"
+  if (!["sourced", "reported", "inferred"].includes(e.type)) e.type = "inferred";
   e.sources = Array.isArray(parseMaybe(e.sources)) ? parseMaybe(e.sources).filter((s: any) => typeof s === "string") : [];
   return e;
 }
@@ -73,6 +74,13 @@ export function normalizeGuideInput(raw: any): any {
   g.gotchas = g.gotchas.map((x: any) => ({ ...x, severity: ["blocker", "warning", "info"].includes(x.severity) ? x.severity : "info" }));
   for (const f of ["agent_can_do", "you_must_do", "open_questions"]) g[f] = g[f].map((x: any) => (typeof x === "string" ? x : JSON.stringify(x)));
   g.sources = g.sources.filter((s: any) => s && typeof s.url === "string").map((s: any) => ({ title: s.title || s.url, url: s.url }));
+  const D = ["easy", "medium", "hard", "gated"];
+  g.paths = g.paths
+    .filter((p: any) => p && typeof p === "object" && p.name)
+    .slice(0, 4)
+    .map((p: any) => ({ ...p, recommended: Boolean(p.recommended), difficulty: D.includes(p.difficulty) ? p.difficulty : "medium", who_can_connect: p.who_can_connect || "—", wait: p.wait || "—", note: p.note || "" }));
+  if (g.paths.length && !g.paths.some((p: any) => p.recommended)) g.paths[0].recommended = true;
+  g.drafts = g.drafts.filter((d: any) => d && typeof d === "object" && d.content).slice(0, 3).map((d: any) => ({ title: d.title || "Draft", purpose: d.purpose || "", content: String(d.content) }));
   g.summary ??= "";
   g.scope_of_guide ??= "";
   return g;

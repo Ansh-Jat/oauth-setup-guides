@@ -4,7 +4,7 @@
 
 **How long until your users can connect this app?** Look up an app and get a shareable plan for creating your own OAuth app with the provider and getting it approved: difficulty, time to each milestone, hands-on effort, cost, blockers, and which steps an agent can do for you. Every claim is marked **Tested**, **Sourced** or **Uncertain**.
 
-- Library: 7 hand-checked guides chosen to cover every kind of setup path: GitHub and Notion (easy), Slack, HubSpot and Microsoft Outlook (medium), Gmail (hard), LinkedIn company Pages (gated).
+- Index: 100 OAuth apps. 7 hand-checked guides chosen to cover every kind of setup path: GitHub and Notion (easy), Slack, HubSpot and Microsoft Outlook (medium), Gmail (hard), LinkedIn company Pages (gated).
 - Live: type any other app name or website, and a research agent investigates it in 1–3 minutes, streaming its progress, then publishes a guide with a permanent link.
 
 ## The problem, as I understood it
@@ -18,7 +18,11 @@ A developer building an agent on Composio can start on Composio's managed OAuth 
 3. **Agent / You / Wait on every step.** This shows what can be delegated (research, drafting policies and scope justifications, choosing minimal scopes, checking config) and what can't (logins, legal terms, identity verification, payments, videos).
 4. **Evidence is checked by code, not trusted from the model.** The live agent must cite URLs. The server then checks each "sourced" claim against the pages the agent actually opened and downgrades the rest to "uncertain". It also probes the provider's live authorization endpoint with a fake client ID and checks source links.
 5. **The agent doesn't create apps on your behalf.** Registering requires the developer's logins and acceptance of legal terms. I did hands-on attempts myself for the library (see below), and guides mark those steps as *You*.
-6. **Composio-aware.** Each guide says whether a managed app exists (launch today, switch later) and warns that the redirect URI must be copied from the auth config, because Composio's docs show three different callback URLs.
+6. **Setup paths.** Difficulty depends on how you ship (internal app vs. unlisted vs. Marketplace; self-serve scopes vs. a vetted API). Guides compare 2–3 paths by who can connect and the provider wait; the headline rating is the recommended path's rating.
+7. **Four evidence labels:** Tested, Documented (official docs), Reported (community / third-party), Inferred (our reasoning or estimates).
+8. **Ready-to-paste drafts** for the hardest step of each setup (scope justifications, reviewer test steps, admin-consent emails).
+9. **100-app index.** Checked guides open instantly; agent guides are reused for 30 days (marked unreviewed, with "Research again"); the rest are generated on demand. The list is popular OAuth apps; the agent confirms details when it researches one.
+10. **Composio-aware.** Each guide says whether a managed app exists (launch today, switch later) and warns that the redirect URI must be copied from the auth config, because Composio's docs show three different callback URLs.
 
 ## What I verified, corrected, and couldn't verify
 

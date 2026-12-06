@@ -1,6 +1,13 @@
 // Shared guide schema. Curated guides (data/guides/*.json) and live agent output use the same shape.
 
-export type EvidenceType = "tested" | "sourced" | "uncertain";
+/**
+ * tested     = we observed it (hands-on attempt or live probe)
+ * sourced    = official provider documentation says so (shown as "Documented")
+ * reported   = community / third-party sources, not official
+ * inferred   = reasoned from other facts, no direct source
+ * uncertain  = legacy value, treated as "inferred"
+ */
+export type EvidenceType = "tested" | "sourced" | "reported" | "inferred" | "uncertain";
 
 export interface Evidence {
   type: EvidenceType;
@@ -44,6 +51,23 @@ export interface Check {
   detail: string;
 }
 
+/** A distinct way to ship the integration, e.g. "internal app" vs "Marketplace listing". */
+export interface SetupPath {
+  name: string;
+  recommended?: boolean;
+  difficulty: Difficulty;
+  who_can_connect: string;
+  wait: string;
+  note: string;
+}
+
+export interface Draft {
+  title: string;
+  /** What it's for and where to paste it. */
+  purpose: string;
+  content: string;
+}
+
 export interface Guide {
   slug: string;
   app_name: string;
@@ -68,7 +92,10 @@ export interface Guide {
   };
   portal_url?: string;
   authorize_url?: string;
+  /** 2–3 alternative setup paths; the steps below follow the recommended one. */
+  paths?: SetupPath[];
   steps: Step[];
+  drafts?: Draft[];
   requirements: Claim[];
   gotchas: Gotcha[];
   blockers: Blocker[];

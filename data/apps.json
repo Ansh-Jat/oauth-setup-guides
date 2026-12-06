@@ -1,0 +1,602 @@
+[
+ {
+  "name": "Gmail",
+  "slug": "gmail",
+  "website": "https://gmail.com",
+  "category": "Email & calendar"
+ },
+ {
+  "name": "Outlook",
+  "slug": "outlook",
+  "website": "https://outlook.com",
+  "category": "Email & calendar"
+ },
+ {
+  "name": "Google Calendar",
+  "slug": "google-calendar",
+  "website": "https://calendar.google.com",
+  "category": "Email & calendar"
+ },
+ {
+  "name": "Calendly",
+  "slug": "calendly",
+  "website": "https://calendly.com",
+  "category": "Email & calendar"
+ },
+ {
+  "name": "Slack",
+  "slug": "slack",
+  "website": "https://slack.com",
+  "category": "Chat & meetings"
+ },
+ {
+  "name": "Microsoft Teams",
+  "slug": "microsoft-teams",
+  "website": "https://teams.microsoft.com",
+  "category": "Chat & meetings"
+ },
+ {
+  "name": "Discord",
+  "slug": "discord",
+  "website": "https://discord.com",
+  "category": "Chat & meetings"
+ },
+ {
+  "name": "Zoom",
+  "slug": "zoom",
+  "website": "https://zoom.us",
+  "category": "Chat & meetings"
+ },
+ {
+  "name": "Webex",
+  "slug": "webex",
+  "website": "https://webex.com",
+  "category": "Chat & meetings"
+ },
+ {
+  "name": "Loom",
+  "slug": "loom",
+  "website": "https://loom.com",
+  "category": "Chat & meetings"
+ },
+ {
+  "name": "Notion",
+  "slug": "notion",
+  "website": "https://notion.so",
+  "category": "Docs & productivity"
+ },
+ {
+  "name": "Google Docs",
+  "slug": "google-docs",
+  "website": "https://docs.google.com",
+  "category": "Docs & productivity"
+ },
+ {
+  "name": "Google Sheets",
+  "slug": "google-sheets",
+  "website": "https://sheets.google.com",
+  "category": "Docs & productivity"
+ },
+ {
+  "name": "Confluence",
+  "slug": "confluence",
+  "website": "https://atlassian.com/software/confluence",
+  "category": "Docs & productivity"
+ },
+ {
+  "name": "Coda",
+  "slug": "coda",
+  "website": "https://coda.io",
+  "category": "Docs & productivity"
+ },
+ {
+  "name": "Airtable",
+  "slug": "airtable",
+  "website": "https://airtable.com",
+  "category": "Docs & productivity"
+ },
+ {
+  "name": "Evernote",
+  "slug": "evernote",
+  "website": "https://evernote.com",
+  "category": "Docs & productivity"
+ },
+ {
+  "name": "Todoist",
+  "slug": "todoist",
+  "website": "https://todoist.com",
+  "category": "Docs & productivity"
+ },
+ {
+  "name": "Miro",
+  "slug": "miro",
+  "website": "https://miro.com",
+  "category": "Docs & productivity"
+ },
+ {
+  "name": "Asana",
+  "slug": "asana",
+  "website": "https://asana.com",
+  "category": "Project management"
+ },
+ {
+  "name": "Jira",
+  "slug": "jira",
+  "website": "https://atlassian.com/software/jira",
+  "category": "Project management"
+ },
+ {
+  "name": "Linear",
+  "slug": "linear",
+  "website": "https://linear.app",
+  "category": "Project management"
+ },
+ {
+  "name": "Trello",
+  "slug": "trello",
+  "website": "https://trello.com",
+  "category": "Project management"
+ },
+ {
+  "name": "ClickUp",
+  "slug": "clickup",
+  "website": "https://clickup.com",
+  "category": "Project management"
+ },
+ {
+  "name": "Monday.com",
+  "slug": "monday-com",
+  "website": "https://monday.com",
+  "category": "Project management"
+ },
+ {
+  "name": "Basecamp",
+  "slug": "basecamp",
+  "website": "https://basecamp.com",
+  "category": "Project management"
+ },
+ {
+  "name": "Wrike",
+  "slug": "wrike",
+  "website": "https://wrike.com",
+  "category": "Project management"
+ },
+ {
+  "name": "Smartsheet",
+  "slug": "smartsheet",
+  "website": "https://smartsheet.com",
+  "category": "Project management"
+ },
+ {
+  "name": "HubSpot",
+  "slug": "hubspot",
+  "website": "https://hubspot.com",
+  "category": "CRM & sales"
+ },
+ {
+  "name": "Salesforce",
+  "slug": "salesforce",
+  "website": "https://salesforce.com",
+  "category": "CRM & sales"
+ },
+ {
+  "name": "Pipedrive",
+  "slug": "pipedrive",
+  "website": "https://pipedrive.com",
+  "category": "CRM & sales"
+ },
+ {
+  "name": "Zoho CRM",
+  "slug": "zoho-crm",
+  "website": "https://zoho.com/crm",
+  "category": "CRM & sales"
+ },
+ {
+  "name": "Close",
+  "slug": "close",
+  "website": "https://close.com",
+  "category": "CRM & sales"
+ },
+ {
+  "name": "Attio",
+  "slug": "attio",
+  "website": "https://attio.com",
+  "category": "CRM & sales"
+ },
+ {
+  "name": "Outreach",
+  "slug": "outreach",
+  "website": "https://outreach.io",
+  "category": "CRM & sales"
+ },
+ {
+  "name": "Salesloft",
+  "slug": "salesloft",
+  "website": "https://salesloft.com",
+  "category": "CRM & sales"
+ },
+ {
+  "name": "Gong",
+  "slug": "gong",
+  "website": "https://gong.io",
+  "category": "CRM & sales"
+ },
+ {
+  "name": "Apollo",
+  "slug": "apollo",
+  "website": "https://apollo.io",
+  "category": "CRM & sales"
+ },
+ {
+  "name": "Mailchimp",
+  "slug": "mailchimp",
+  "website": "https://mailchimp.com",
+  "category": "Marketing"
+ },
+ {
+  "name": "Constant Contact",
+  "slug": "constant-contact",
+  "website": "https://constantcontact.com",
+  "category": "Marketing"
+ },
+ {
+  "name": "Klaviyo",
+  "slug": "klaviyo",
+  "website": "https://klaviyo.com",
+  "category": "Marketing"
+ },
+ {
+  "name": "Google Ads",
+  "slug": "google-ads",
+  "website": "https://ads.google.com",
+  "category": "Marketing"
+ },
+ {
+  "name": "Typeform",
+  "slug": "typeform",
+  "website": "https://typeform.com",
+  "category": "Marketing"
+ },
+ {
+  "name": "SurveyMonkey",
+  "slug": "surveymonkey",
+  "website": "https://surveymonkey.com",
+  "category": "Marketing"
+ },
+ {
+  "name": "Webflow",
+  "slug": "webflow",
+  "website": "https://webflow.com",
+  "category": "Marketing"
+ },
+ {
+  "name": "WordPress.com",
+  "slug": "wordpress-com",
+  "website": "https://wordpress.com",
+  "category": "Marketing"
+ },
+ {
+  "name": "Zendesk",
+  "slug": "zendesk",
+  "website": "https://zendesk.com",
+  "category": "Support"
+ },
+ {
+  "name": "Intercom",
+  "slug": "intercom",
+  "website": "https://intercom.com",
+  "category": "Support"
+ },
+ {
+  "name": "Freshdesk",
+  "slug": "freshdesk",
+  "website": "https://freshdesk.com",
+  "category": "Support"
+ },
+ {
+  "name": "Help Scout",
+  "slug": "help-scout",
+  "website": "https://helpscout.com",
+  "category": "Support"
+ },
+ {
+  "name": "Front",
+  "slug": "front",
+  "website": "https://front.com",
+  "category": "Support"
+ },
+ {
+  "name": "GitHub",
+  "slug": "github",
+  "website": "https://github.com",
+  "category": "Developer tools"
+ },
+ {
+  "name": "GitLab",
+  "slug": "gitlab",
+  "website": "https://gitlab.com",
+  "category": "Developer tools"
+ },
+ {
+  "name": "Bitbucket",
+  "slug": "bitbucket",
+  "website": "https://bitbucket.org",
+  "category": "Developer tools"
+ },
+ {
+  "name": "Vercel",
+  "slug": "vercel",
+  "website": "https://vercel.com",
+  "category": "Developer tools"
+ },
+ {
+  "name": "Netlify",
+  "slug": "netlify",
+  "website": "https://netlify.com",
+  "category": "Developer tools"
+ },
+ {
+  "name": "Sentry",
+  "slug": "sentry",
+  "website": "https://sentry.io",
+  "category": "Developer tools"
+ },
+ {
+  "name": "PagerDuty",
+  "slug": "pagerduty",
+  "website": "https://pagerduty.com",
+  "category": "Developer tools"
+ },
+ {
+  "name": "Heroku",
+  "slug": "heroku",
+  "website": "https://heroku.com",
+  "category": "Developer tools"
+ },
+ {
+  "name": "DigitalOcean",
+  "slug": "digitalocean",
+  "website": "https://digitalocean.com",
+  "category": "Developer tools"
+ },
+ {
+  "name": "Figma",
+  "slug": "figma",
+  "website": "https://figma.com",
+  "category": "Design"
+ },
+ {
+  "name": "Canva",
+  "slug": "canva",
+  "website": "https://canva.com",
+  "category": "Design"
+ },
+ {
+  "name": "Google Drive",
+  "slug": "google-drive",
+  "website": "https://drive.google.com",
+  "category": "Files & storage"
+ },
+ {
+  "name": "Dropbox",
+  "slug": "dropbox",
+  "website": "https://dropbox.com",
+  "category": "Files & storage"
+ },
+ {
+  "name": "Box",
+  "slug": "box",
+  "website": "https://box.com",
+  "category": "Files & storage"
+ },
+ {
+  "name": "OneDrive",
+  "slug": "onedrive",
+  "website": "https://onedrive.com",
+  "category": "Files & storage"
+ },
+ {
+  "name": "SharePoint",
+  "slug": "sharepoint",
+  "website": "https://microsoft.com/sharepoint",
+  "category": "Files & storage"
+ },
+ {
+  "name": "DocuSign",
+  "slug": "docusign",
+  "website": "https://docusign.com",
+  "category": "E-signature"
+ },
+ {
+  "name": "Dropbox Sign",
+  "slug": "dropbox-sign",
+  "website": "https://sign.dropbox.com",
+  "category": "E-signature"
+ },
+ {
+  "name": "PandaDoc",
+  "slug": "pandadoc",
+  "website": "https://pandadoc.com",
+  "category": "E-signature"
+ },
+ {
+  "name": "QuickBooks",
+  "slug": "quickbooks",
+  "website": "https://quickbooks.intuit.com",
+  "category": "Finance & payments"
+ },
+ {
+  "name": "Xero",
+  "slug": "xero",
+  "website": "https://xero.com",
+  "category": "Finance & payments"
+ },
+ {
+  "name": "Stripe",
+  "slug": "stripe",
+  "website": "https://stripe.com",
+  "category": "Finance & payments"
+ },
+ {
+  "name": "PayPal",
+  "slug": "paypal",
+  "website": "https://paypal.com",
+  "category": "Finance & payments"
+ },
+ {
+  "name": "FreshBooks",
+  "slug": "freshbooks",
+  "website": "https://freshbooks.com",
+  "category": "Finance & payments"
+ },
+ {
+  "name": "Square",
+  "slug": "square",
+  "website": "https://squareup.com",
+  "category": "Finance & payments"
+ },
+ {
+  "name": "Brex",
+  "slug": "brex",
+  "website": "https://brex.com",
+  "category": "Finance & payments"
+ },
+ {
+  "name": "Ramp",
+  "slug": "ramp",
+  "website": "https://ramp.com",
+  "category": "Finance & payments"
+ },
+ {
+  "name": "Shopify",
+  "slug": "shopify",
+  "website": "https://shopify.com",
+  "category": "Commerce"
+ },
+ {
+  "name": "BigCommerce",
+  "slug": "bigcommerce",
+  "website": "https://bigcommerce.com",
+  "category": "Commerce"
+ },
+ {
+  "name": "Etsy",
+  "slug": "etsy",
+  "website": "https://etsy.com",
+  "category": "Commerce"
+ },
+ {
+  "name": "eBay",
+  "slug": "ebay",
+  "website": "https://ebay.com",
+  "category": "Commerce"
+ },
+ {
+  "name": "Amazon Seller Central",
+  "slug": "amazon-seller-central",
+  "website": "https://sellercentral.amazon.com",
+  "category": "Commerce"
+ },
+ {
+  "name": "Gusto",
+  "slug": "gusto",
+  "website": "https://gusto.com",
+  "category": "HR & recruiting"
+ },
+ {
+  "name": "BambooHR",
+  "slug": "bamboohr",
+  "website": "https://bamboohr.com",
+  "category": "HR & recruiting"
+ },
+ {
+  "name": "Lever",
+  "slug": "lever",
+  "website": "https://lever.co",
+  "category": "HR & recruiting"
+ },
+ {
+  "name": "Rippling",
+  "slug": "rippling",
+  "website": "https://rippling.com",
+  "category": "HR & recruiting"
+ },
+ {
+  "name": "Deel",
+  "slug": "deel",
+  "website": "https://deel.com",
+  "category": "HR & recruiting"
+ },
+ {
+  "name": "LinkedIn",
+  "slug": "linkedin",
+  "website": "https://linkedin.com",
+  "category": "Social & media"
+ },
+ {
+  "name": "X (Twitter)",
+  "slug": "x-twitter",
+  "website": "https://x.com",
+  "category": "Social & media"
+ },
+ {
+  "name": "Instagram",
+  "slug": "instagram",
+  "website": "https://instagram.com",
+  "category": "Social & media"
+ },
+ {
+  "name": "Facebook Pages",
+  "slug": "facebook-pages",
+  "website": "https://facebook.com",
+  "category": "Social & media"
+ },
+ {
+  "name": "YouTube",
+  "slug": "youtube",
+  "website": "https://youtube.com",
+  "category": "Social & media"
+ },
+ {
+  "name": "TikTok",
+  "slug": "tiktok",
+  "website": "https://tiktok.com",
+  "category": "Social & media"
+ },
+ {
+  "name": "Pinterest",
+  "slug": "pinterest",
+  "website": "https://pinterest.com",
+  "category": "Social & media"
+ },
+ {
+  "name": "Reddit",
+  "slug": "reddit",
+  "website": "https://reddit.com",
+  "category": "Social & media"
+ },
+ {
+  "name": "Spotify",
+  "slug": "spotify",
+  "website": "https://spotify.com",
+  "category": "Social & media"
+ },
+ {
+  "name": "Twitch",
+  "slug": "twitch",
+  "website": "https://twitch.tv",
+  "category": "Social & media"
+ },
+ {
+  "name": "Google Analytics",
+  "slug": "google-analytics",
+  "website": "https://analytics.google.com",
+  "category": "Analytics"
+ },
+ {
+  "name": "Google Search Console",
+  "slug": "google-search-console",
+  "website": "https://search.google.com/search-console",
+  "category": "Analytics"
+ }
+]

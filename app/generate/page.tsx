@@ -19,15 +19,23 @@ export default function Generate() {
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    const a = new URLSearchParams(window.location.search).get("app")?.trim() || "";
+    const params = new URLSearchParams(window.location.search);
+    const a = params.get("app")?.trim() || "";
     setApp(a);
     if (!a) return;
+    const fresh = params.get("fresh") === "1";
     const t0 = Date.now();
     const timer = setInterval(() => setElapsed(Math.round((Date.now() - t0) / 1000)), 1000);
     const add = (kind: string, text: string) => setLog((l) => [...l, { kind, text, t: Math.round((Date.now() - t0) / 1000) }]);
 
     (async () => {
       try {
+        if (!fresh) {
+          // Reuse a guide generated in the last 30 days instead of paying for a new run.
+          setActivity("Checking for a recent guide…");
+          const r = await fetch(`/api/recent?app=${encodeURIComponent(a)}`).then((x) => x.json()).catch(() => ({ id: null }));
+          if (r.id) { window.location.replace(`/g/${r.id}`); return; }
+        }
         const res = await fetch("/api/generate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ app: a }) });
         if (!res.ok || !res.body) {
           const j = await res.json().catch(() => ({}));

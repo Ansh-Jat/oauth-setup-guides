@@ -2,7 +2,7 @@ import type { Evidence, Guide } from "./types";
 
 const tag = (e?: Evidence) => {
   if (!e) return "";
-  const label = e.type === "tested" ? "TESTED" : e.type === "sourced" ? "SOURCED" : "UNCERTAIN";
+  const label = { tested: "TESTED", sourced: "DOCUMENTED", reported: "REPORTED", inferred: "INFERRED", uncertain: "INFERRED" }[e.type] ?? "INFERRED";
   const src = e.sources?.length ? ` (${e.sources.join(", ")})` : "";
   return ` _[${label}${src}${e.note ? ` — ${e.note}` : ""}]_`;
 };
@@ -17,6 +17,11 @@ export function guideToMarkdown(g: Guide, link?: string): string {
   L.push(`| Time to testing | Time to production | Hands-on effort | Cost |\n|---|---|---|---|\n| ${g.verdict.time_to_testing} | ${g.verdict.time_to_production} | ${g.verdict.hands_on_effort} | ${g.verdict.cost} |\n`);
   L.push(g.summary + "\n");
   L.push(`**Composio managed OAuth:** ${g.composio.managed_oauth}. ${g.composio.note}\n`);
+  if (g.paths?.length) {
+    L.push(`## Choose your path\n| Path | Difficulty | Who can connect | Provider wait |\n|---|---|---|---|`);
+    for (const p of g.paths) L.push(`| ${p.name}${p.recommended ? " **(recommended)**" : ""} | ${p.difficulty} | ${p.who_can_connect} | ${p.wait} |`);
+    L.push("");
+  }
   for (const stage of ["testing", "production"] as const) {
     const steps = g.steps.filter((s) => s.stage === stage);
     if (!steps.length) continue;
@@ -24,6 +29,7 @@ export function guideToMarkdown(g: Guide, link?: string): string {
     steps.forEach((s, i) => L.push(`${i + 1}. **${s.title}** (${owner[s.owner]}${s.est_time ? `, ${s.est_time}` : ""}) — ${s.detail}${tag(s.evidence)}`));
     L.push("");
   }
+  for (const d of g.drafts ?? []) L.push(`## Draft: ${d.title}\n_${d.purpose}_\n\n\`\`\`\n${d.content}\n\`\`\`\n`);
   L.push(`## What an agent can do\n${g.agent_can_do.map((x) => `- ${x}`).join("\n")}\n`);
   L.push(`## Where you take over\n${g.you_must_do.map((x) => `- ${x}`).join("\n")}\n`);
   L.push(`## Requirements\n${g.requirements.map((r) => `- ${r.text}${tag(r.evidence)}`).join("\n")}\n`);

@@ -7,6 +7,30 @@
   "last_checked": "2026-12-05",
   "portal_url": "https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade",
   "authorize_url": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
+  "paths": [
+    {
+      "name": "Single-tenant app",
+      "difficulty": "easy",
+      "who_can_connect": "Only your own Entra organization",
+      "wait": "None",
+      "note": "For internal use; no publisher verification needed."
+    },
+    {
+      "name": "Multitenant, unverified",
+      "difficulty": "medium",
+      "who_can_connect": "Customers only after their admin grants consent",
+      "wait": "None from Microsoft; each customer's IT",
+      "note": "Works for pilots where you can reach an admin."
+    },
+    {
+      "name": "Multitenant, publisher-verified",
+      "recommended": true,
+      "difficulty": "medium",
+      "who_can_connect": "Users can consent (unless their tenant restricts it)",
+      "wait": "Days to weeks for Partner Program verification",
+      "note": "The normal path for a product selling to many companies."
+    }
+  ],
   "verdict": {
     "difficulty": "medium",
     "headline": "Registering takes 15 minutes, but work-account users can't consent to a new unverified multitenant app. Plan on Publisher Verification through the Microsoft AI Cloud Partner Program, which takes days to weeks for a new company.",
@@ -14,34 +38,120 @@
     "time_to_production": "Minutes if your company already has a verified Partner One ID; otherwise days to weeks for Partner Program enrollment",
     "hands_on_effort": "~1 hour + business verification paperwork",
     "cost": "None (Microsoft states no charges for the prerequisites)",
-    "evidence": { "type": "sourced", "sources": ["https://learn.microsoft.com/en-ca/entra/identity-platform/publisher-verification-overview", "https://techcommunity.microsoft.com/t5/microsoft-entra-azure-ad-blog/publisher-verification-and-app-consent-policies-are-now/ba-p/1257374"] }
+    "evidence": {
+      "type": "sourced",
+      "sources": [
+        "https://learn.microsoft.com/en-ca/entra/identity-platform/publisher-verification-overview",
+        "https://techcommunity.microsoft.com/t5/microsoft-entra-azure-ad-blog/publisher-verification-and-app-consent-policies-are-now/ba-p/1257374"
+      ]
+    }
   },
   "summary": "The technical setup is quick. The real gate is trust: since November 2020, end users can't consent to newly registered multitenant apps from unverified publishers, so an admin has to grant consent instead. Publisher Verification fixes that in minutes once your company has a verified Microsoft AI Cloud Partner Program account. Getting that account verified is where teams get stuck.",
-  "composio": { "managed_oauth": "yes", "note": "Composio's Outlook toolkit lists 'Composio-managed OAuth available'. Its default config requests 12 Graph scopes (Mail, Calendars, Contacts, Chat…). Trim to what you use; personal Outlook.com accounts should omit org-only scopes like Chat.ReadWrite." },
-  "steps": [
-    { "title": "Register the app", "detail": "Entra admin center → App registrations → New registration. Supported account types: 'Accounts in any organizational directory and personal Microsoft accounts' if you want both work and Outlook.com users.", "owner": "you", "stage": "testing", "est_time": "5 min", "evidence": { "type": "sourced", "sources": ["https://learn.microsoft.com/en-us/entra/identity-platform/howto-configure-publisher-domain"], "note": "Account-type options per Microsoft's multitenant description." } },
-    { "title": "Add redirect URI and secret", "detail": "Authentication → Web → Redirect URI = Composio auth config Redirect URI. Certificates & secrets → New client secret (it expires; note the date). Paste both into Composio.", "owner": "you", "stage": "testing", "est_time": "5 min", "evidence": { "type": "uncertain", "note": "Standard Entra flow; hands-on not done for this guide." } },
-    { "title": "Add delegated Graph permissions", "detail": "API permissions → Microsoft Graph → Delegated: e.g. Mail.Read, Mail.Send, Calendars.ReadWrite, offline_access, User.Read. Only what your tools use.", "owner": "agent", "stage": "testing", "est_time": "10 min", "evidence": { "type": "sourced", "sources": ["https://docs.composio.dev/toolkits/outlook"] } },
-    { "title": "Test with your own account", "detail": "Connect your own tenant/personal account. You'll see 'unverified' on the consent prompt.", "owner": "you", "stage": "testing", "est_time": "5 min", "evidence": { "type": "sourced", "sources": ["https://learn.microsoft.com/hi-in/entra/identity-platform/howto-configure-publisher-domain"] } },
-    { "title": "Enroll in Microsoft AI Cloud Partner Program", "detail": "Partner Center → enroll with a WORK account in your company's Entra tenant (personal accounts can't). Microsoft verifies email ownership, identity and business details.", "owner": "you", "stage": "production", "est_time": "1–2 hours of forms", "evidence": { "type": "sourced", "sources": ["https://learn.microsoft.com/en-us/answers/questions/5829167/cannot-enroll-in-mcpp-(microsoft-ai-cloud-partner", "https://learn.microsoft.com/en-us/partner-center/verification-responses"] } },
-    { "title": "Wait for business verification", "detail": "Microsoft verifies the business. No official duration; developers report anywhere from days to over four weeks, with declines for document mismatches.", "owner": "wait", "stage": "production", "est_time": "Days to weeks", "evidence": { "type": "uncertain", "sources": ["https://techcommunity.microsoft.com/discussions/partnercomplianceforum/verification/4574617", "https://techcommunity.microsoft.com/tag/verification"], "note": "Community reports only." } },
-    { "title": "Mark the app publisher-verified", "detail": "App registration → Branding & properties → Add Partner ID to verify publisher → enter your PartnerGlobal (PGA) Partner One ID. The publisher domain must match your verified Partner Center domain.", "owner": "you", "stage": "production", "est_time": "Minutes", "evidence": { "type": "sourced", "sources": ["https://learn.microsoft.com/lv-lv/entra/identity-platform/mark-app-as-publisher-verified", "https://learn.microsoft.com/en-us/answers/questions/2120636/azure-app-publisher-verification-mpn-id-does-not-e"] } }
-  ],
+  "composio": {
+    "managed_oauth": "yes",
+    "note": "Composio's Outlook toolkit lists 'Composio-managed OAuth available'. Its default config requests 12 Graph scopes (Mail, Calendars, Contacts, Chat…). Trim to what you use; personal Outlook.com accounts should omit org-only scopes like Chat.ReadWrite."
+  },
   "requirements": [
-    { "text": "A Microsoft Entra work tenant for your company (not just a personal Microsoft account).", "evidence": { "type": "sourced", "sources": ["https://learn.microsoft.com/en-us/answers/questions/5829167/cannot-enroll-in-mcpp-(microsoft-ai-cloud-partner"] } },
-    { "text": "A verified Microsoft AI Cloud Partner Program account. Use the Partner Global (PGA) ID; location IDs aren't accepted.", "evidence": { "type": "sourced", "sources": ["https://learn.microsoft.com/en-ca/entra/identity-platform/publisher-verification-overview"] } },
-    { "text": "A custom publisher domain matching the domain verified in Partner Center.", "evidence": { "type": "sourced", "sources": ["https://learn.microsoft.com/en-us/answers/questions/2120636/azure-app-publisher-verification-mpn-id-does-not-e"] } }
+    {
+      "text": "A Microsoft Entra work tenant for your company (not just a personal Microsoft account).",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://learn.microsoft.com/en-us/answers/questions/5829167/cannot-enroll-in-mcpp-(microsoft-ai-cloud-partner"
+        ]
+      }
+    },
+    {
+      "text": "A verified Microsoft AI Cloud Partner Program account. Use the Partner Global (PGA) ID; location IDs aren't accepted.",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://learn.microsoft.com/en-ca/entra/identity-platform/publisher-verification-overview"
+        ]
+      }
+    },
+    {
+      "text": "A custom publisher domain matching the domain verified in Partner Center.",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://learn.microsoft.com/en-us/answers/questions/2120636/azure-app-publisher-verification-mpn-id-does-not-e"
+        ]
+      }
+    }
   ],
   "gotchas": [
-    { "text": "End users can't consent to multitenant apps registered after Nov 8, 2020 from unverified publishers. Every customer would need an admin to grant consent.", "severity": "blocker", "evidence": { "type": "sourced", "sources": ["https://techcommunity.microsoft.com/t5/microsoft-entra-azure-ad-blog/publisher-verification-and-app-consent-policies-are-now/ba-p/1257374"] } },
-    { "text": "Even when verified, some tenants allow user consent only for low-risk permissions or require admin consent for everything. Mail.ReadWrite-type scopes often need admin consent in enterprises.", "severity": "warning", "evidence": { "type": "sourced", "sources": ["https://learn.microsoft.com/azure/active-directory/develop/consent-framework", "https://learn.microsoft.com/en-us/answers/questions/5655319/new-users-added-in-the-last-2-weeks-cannot-access"] } },
-    { "text": "Client secrets expire (max 24 months in the portal). Put the renewal in your calendar or connections break.", "severity": "warning", "evidence": { "type": "uncertain", "note": "Known Entra behavior; not re-checked for this guide." } },
-    { "text": "Azure AD B2C tenants don't support publisher verification. Register the app in a regular Entra tenant.", "severity": "info", "evidence": { "type": "sourced", "sources": ["https://learn.microsoft.com/en-us/answers/questions/2183422/how-to-get-the-app-verified"] } }
+    {
+      "text": "End users can't consent to multitenant apps registered after Nov 8, 2020 from unverified publishers. Every customer would need an admin to grant consent.",
+      "severity": "blocker",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://techcommunity.microsoft.com/t5/microsoft-entra-azure-ad-blog/publisher-verification-and-app-consent-policies-are-now/ba-p/1257374"
+        ]
+      }
+    },
+    {
+      "text": "Even when verified, some tenants allow user consent only for low-risk permissions or require admin consent for everything. Mail.ReadWrite-type scopes often need admin consent in enterprises.",
+      "severity": "warning",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://learn.microsoft.com/azure/active-directory/develop/consent-framework",
+          "https://learn.microsoft.com/en-us/answers/questions/5655319/new-users-added-in-the-last-2-weeks-cannot-access"
+        ]
+      }
+    },
+    {
+      "text": "Client secrets expire (max 24 months in the portal). Put the renewal in your calendar or connections break.",
+      "severity": "warning",
+      "evidence": {
+        "type": "inferred",
+        "note": "Known Entra behavior; not re-checked for this guide."
+      }
+    },
+    {
+      "text": "Azure AD B2C tenants don't support publisher verification. Register the app in a regular Entra tenant.",
+      "severity": "info",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://learn.microsoft.com/en-us/answers/questions/2183422/how-to-get-the-app-verified"
+        ]
+      }
+    }
   ],
   "blockers": [
-    { "problem": "Partner Program checkbox is greyed out", "what_to_do": "You're signed in with a personal account. Sign in with a work account in your company's Entra tenant.", "evidence": { "type": "sourced", "sources": ["https://learn.microsoft.com/en-us/answers/questions/5829167/cannot-enroll-in-mcpp-(microsoft-ai-cloud-partner"] } },
-    { "problem": "'MPNAccountInvalid' / Partner ID not accepted", "what_to_do": "Use the PartnerGlobal ID from Partner Center → Identifiers, and make sure the app's tenant is associated with that partner account.", "evidence": { "type": "sourced", "sources": ["https://learn.microsoft.com/et-ee/entra/identity-platform/troubleshoot-publisher-verification"] } },
-    { "problem": "Customer users see 'Need admin approval'", "what_to_do": "Send their IT admin the admin-consent link for your app, plus your permission list and publisher-verified status.", "evidence": { "type": "sourced", "sources": ["https://learn.microsoft.com/uk-ua/entra/identity-platform/application-consent-experience"] } }
+    {
+      "problem": "Partner Program checkbox is greyed out",
+      "what_to_do": "You're signed in with a personal account. Sign in with a work account in your company's Entra tenant.",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://learn.microsoft.com/en-us/answers/questions/5829167/cannot-enroll-in-mcpp-(microsoft-ai-cloud-partner"
+        ]
+      }
+    },
+    {
+      "problem": "'MPNAccountInvalid' / Partner ID not accepted",
+      "what_to_do": "Use the PartnerGlobal ID from Partner Center → Identifiers, and make sure the app's tenant is associated with that partner account.",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://learn.microsoft.com/et-ee/entra/identity-platform/troubleshoot-publisher-verification"
+        ]
+      }
+    },
+    {
+      "problem": "Customer users see 'Need admin approval'",
+      "what_to_do": "Send their IT admin the admin-consent link for your app, plus your permission list and publisher-verified status.",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://learn.microsoft.com/uk-ua/entra/identity-platform/application-consent-experience"
+        ]
+      }
+    }
   ],
   "agent_can_do": [
     "Trim Composio's 12 default Graph scopes to the ones your tools call",
@@ -60,11 +170,129 @@
     "Whether your target customers' tenants allow user consent for Mail scopes. Ask a pilot customer's IT early."
   ],
   "sources": [
-    { "title": "Publisher verification overview", "url": "https://learn.microsoft.com/en-ca/entra/identity-platform/publisher-verification-overview" },
-    { "title": "Mark an app as publisher verified", "url": "https://learn.microsoft.com/lv-lv/entra/identity-platform/mark-app-as-publisher-verified" },
-    { "title": "Unverified publisher consent change (2020)", "url": "https://techcommunity.microsoft.com/t5/microsoft-entra-azure-ad-blog/publisher-verification-and-app-consent-policies-are-now/ba-p/1257374" },
-    { "title": "Troubleshoot publisher verification", "url": "https://learn.microsoft.com/et-ee/entra/identity-platform/troubleshoot-publisher-verification" },
-    { "title": "Composio Outlook toolkit", "url": "https://docs.composio.dev/toolkits/outlook" }
+    {
+      "title": "Publisher verification overview",
+      "url": "https://learn.microsoft.com/en-ca/entra/identity-platform/publisher-verification-overview"
+    },
+    {
+      "title": "Mark an app as publisher verified",
+      "url": "https://learn.microsoft.com/lv-lv/entra/identity-platform/mark-app-as-publisher-verified"
+    },
+    {
+      "title": "Unverified publisher consent change (2020)",
+      "url": "https://techcommunity.microsoft.com/t5/microsoft-entra-azure-ad-blog/publisher-verification-and-app-consent-policies-are-now/ba-p/1257374"
+    },
+    {
+      "title": "Troubleshoot publisher verification",
+      "url": "https://learn.microsoft.com/et-ee/entra/identity-platform/troubleshoot-publisher-verification"
+    },
+    {
+      "title": "Composio Outlook toolkit",
+      "url": "https://docs.composio.dev/toolkits/outlook"
+    }
   ],
-  "checks": []
+  "checks": [],
+  "steps": [
+    {
+      "title": "Register the app",
+      "detail": "Entra admin center → App registrations → New registration. Supported account types: 'Accounts in any organizational directory and personal Microsoft accounts' if you want both work and Outlook.com users.",
+      "owner": "you",
+      "stage": "testing",
+      "est_time": "5 min",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://learn.microsoft.com/en-us/entra/identity-platform/howto-configure-publisher-domain"
+        ],
+        "note": "Account-type options per Microsoft's multitenant description."
+      }
+    },
+    {
+      "title": "Add redirect URI and secret",
+      "detail": "Authentication → Web → Redirect URI = Composio auth config Redirect URI. Certificates & secrets → New client secret (it expires; note the date). Paste both into Composio.",
+      "owner": "you",
+      "stage": "testing",
+      "est_time": "5 min",
+      "evidence": {
+        "type": "inferred",
+        "note": "Standard Entra flow; hands-on not done for this guide."
+      }
+    },
+    {
+      "title": "Add delegated Graph permissions",
+      "detail": "API permissions → Microsoft Graph → Delegated: e.g. Mail.Read, Mail.Send, Calendars.ReadWrite, offline_access, User.Read. Only what your tools use.",
+      "owner": "agent",
+      "stage": "testing",
+      "est_time": "10 min",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://docs.composio.dev/toolkits/outlook"
+        ]
+      }
+    },
+    {
+      "title": "Test with your own account",
+      "detail": "Connect your own tenant/personal account. You'll see 'unverified' on the consent prompt.",
+      "owner": "you",
+      "stage": "testing",
+      "est_time": "5 min",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://learn.microsoft.com/hi-in/entra/identity-platform/howto-configure-publisher-domain"
+        ]
+      }
+    },
+    {
+      "title": "Enroll in Microsoft AI Cloud Partner Program",
+      "detail": "Partner Center → enroll with a WORK account in your company's Entra tenant (personal accounts can't). Microsoft verifies email ownership, identity and business details.",
+      "owner": "you",
+      "stage": "production",
+      "est_time": "1–2 hours of forms",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://learn.microsoft.com/en-us/answers/questions/5829167/cannot-enroll-in-mcpp-(microsoft-ai-cloud-partner",
+          "https://learn.microsoft.com/en-us/partner-center/verification-responses"
+        ]
+      }
+    },
+    {
+      "title": "Wait for business verification",
+      "detail": "Microsoft verifies the business. No official duration; developers report anywhere from days to over four weeks, with declines for document mismatches.",
+      "owner": "wait",
+      "stage": "production",
+      "est_time": "Days to weeks",
+      "evidence": {
+        "type": "reported",
+        "sources": [
+          "https://techcommunity.microsoft.com/discussions/partnercomplianceforum/verification/4574617",
+          "https://techcommunity.microsoft.com/tag/verification"
+        ],
+        "note": "Community reports only."
+      }
+    },
+    {
+      "title": "Mark the app publisher-verified",
+      "detail": "App registration → Branding & properties → Add Partner ID to verify publisher → enter your PartnerGlobal (PGA) Partner One ID. The publisher domain must match your verified Partner Center domain.",
+      "owner": "you",
+      "stage": "production",
+      "est_time": "Minutes",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://learn.microsoft.com/lv-lv/entra/identity-platform/mark-app-as-publisher-verified",
+          "https://learn.microsoft.com/en-us/answers/questions/2120636/azure-app-publisher-verification-mpn-id-does-not-e"
+        ]
+      }
+    }
+  ],
+  "drafts": [
+    {
+      "title": "Admin-consent email to a customer's IT",
+      "purpose": "Send when users see 'Need admin approval'.",
+      "content": "Hi [IT admin],\n\nYour team wants to connect Outlook to [Your product], which [what it does, e.g. drafts meeting follow-ups]. Your tenant requires admin approval for new apps.\n\nApprove here (admin consent link): https://login.microsoftonline.com/[tenant-id]/adminconsent?client_id=[your-client-id]\n\nPublisher: [Company], verified Microsoft publisher.\nDelegated permissions: Mail.Read (read messages the user asks about), Mail.Send (send drafts the user approves), Calendars.ReadWrite (create follow-up events), offline_access.\nSecurity & privacy: [security page URL], [privacy URL]. Questions: [support email]."
+    }
+  ]
 }

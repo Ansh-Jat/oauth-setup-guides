@@ -7,6 +7,23 @@
   "last_checked": "2026-12-05",
   "portal_url": "https://www.linkedin.com/developers/apps",
   "authorize_url": "https://www.linkedin.com/oauth/v2/authorization",
+  "paths": [
+    {
+      "name": "Member sign-in + posting (self-serve)",
+      "difficulty": "easy",
+      "who_can_connect": "Any LinkedIn member",
+      "wait": "None",
+      "note": "Composio's default scopes. Posts as the person, not as a company Page."
+    },
+    {
+      "name": "Company Pages (Community Management API)",
+      "recommended": true,
+      "difficulty": "gated",
+      "who_can_connect": "Only after LinkedIn approves two access tiers",
+      "wait": "Not published; approval not guaranteed",
+      "note": "Needed to post as or manage company Pages; must be the only product on its app."
+    }
+  ],
   "verdict": {
     "difficulty": "gated",
     "headline": "Posting as the signed-in member is self-serve and works today. Anything on company Pages needs LinkedIn to vet you and approve Community Management API access, and approval isn't guaranteed.",
@@ -14,35 +31,113 @@
     "time_to_production": "Member posting: same day. Company Pages: two approvals (Development tier, then Standard tier); durations not published",
     "hands_on_effort": "~30 min self-serve; 1–2 days for access forms, Page verification and screencast",
     "cost": "None found",
-    "evidence": { "type": "sourced", "sources": ["https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review", "https://learn.microsoft.com/en-gb/linkedin/shared/authentication/getting-access"] }
+    "evidence": {
+      "type": "sourced",
+      "sources": [
+        "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review",
+        "https://learn.microsoft.com/en-gb/linkedin/shared/authentication/getting-access"
+      ]
+    }
   },
   "summary": "LinkedIn shows that difficulty depends on which scopes you need. Composio's default scopes (openid, profile, email, w_member_social) come from self-serve products you add with one click. Organization scopes like r_organization_admin belong to the Community Management API. It's only for registered legal organizations, must be the only product on its app, and goes through two rounds of review.",
-  "composio": { "managed_oauth": "yes", "note": "Composio's LinkedIn toolkit lists managed OAuth with default scopes openid, profile, email, w_member_social. It notes r_organization_admin can't be combined with w_member_social, which matches LinkedIn's rule that Community Management must be alone on an app." },
-  "steps": [
-    { "title": "Decide what your agent needs", "detail": "Post/comment as the member → self-serve 'Share on LinkedIn' + 'Sign In with LinkedIn using OpenID Connect'. Manage company Pages, read Page analytics → Community Management API (vetted). Ads → Advertising API (separate application).", "owner": "agent", "stage": "testing", "est_time": "10 min", "evidence": { "type": "sourced", "sources": ["https://learn.microsoft.com/en-gb/linkedin/shared/authentication/getting-access", "https://docs.composio.dev/toolkits/linkedin"] } },
-    { "title": "Create the app, linked to your company Page", "detail": "linkedin.com/developers/apps → Create app. You must associate a LinkedIn company Page; a Page admin must verify the app.", "owner": "you", "stage": "testing", "est_time": "10 min", "evidence": { "type": "sourced", "sources": ["https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review", "https://learn.microsoft.com/en-ca/linkedin/shared/linkedin-api-partner-support-guide"] } },
-    { "title": "Add self-serve products", "detail": "Products tab → request 'Sign In with LinkedIn using OpenID Connect' and 'Share on LinkedIn'. These are granted on request after accepting terms.", "owner": "you", "stage": "testing", "est_time": "5 min", "evidence": { "type": "sourced", "sources": ["https://learn.microsoft.com/en-gb/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2", "https://developers.frontegg.com/agen-for-work/connectors/marketplace/linkedin"] } },
-    { "title": "Add redirect URL and connect Composio", "detail": "Auth tab → Authorized redirect URLs → Composio auth config Redirect URI. Copy client ID/secret to Composio. Member posting now works for any user.", "owner": "you", "stage": "testing", "est_time": "5 min", "evidence": { "type": "uncertain", "note": "Standard flow; hands-on not done." } },
-    { "title": "For company Pages: create a separate app", "detail": "Community Management API must be the only product on its app. If the request button is greyed out, the app already has other products.", "owner": "you", "stage": "production", "est_time": "10 min", "evidence": { "type": "sourced", "sources": ["https://learn.microsoft.com/en-ca/linkedin/shared/linkedin-api-partner-support-guide"] } },
-    { "title": "Apply for Development tier", "detail": "Products → Community Management API → access form. Requires a registered legal organization, commercial use case, verified website/domain, and Page verification.", "owner": "you", "stage": "production", "est_time": "1 hour", "evidence": { "type": "sourced", "sources": ["https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review"] } },
-    { "title": "Wait for vetting", "detail": "LinkedIn reviews the developer and use case. No published duration; check status in the Developer Portal.", "owner": "wait", "stage": "production", "est_time": "Not published", "evidence": { "type": "sourced", "sources": ["https://developer.linkedin.com/product-catalog/marketing/community-management-api"] } },
-    { "title": "Build fully on Development tier, then apply for Standard", "detail": "Development tier has API call restrictions. Integrate everything, then submit the Standard tier form with a screen recording showing the full OAuth flow and each feature.", "owner": "you", "stage": "production", "est_time": "1–2 days", "evidence": { "type": "sourced", "sources": ["https://learn.microsoft.com/en-us/linkedin/marketing/community-management/community-management-overview", "https://learn.microsoft.com/linkedin/marketing/increasing-access"] } },
-    { "title": "Wait for Standard tier approval", "detail": "Second review. Rejection is possible if the integration is incomplete.", "owner": "wait", "stage": "production", "est_time": "Not published", "evidence": { "type": "sourced", "sources": ["https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review"] } }
-  ],
+  "composio": {
+    "managed_oauth": "yes",
+    "note": "Composio's LinkedIn toolkit lists managed OAuth with default scopes openid, profile, email, w_member_social. It notes r_organization_admin can't be combined with w_member_social, which matches LinkedIn's rule that Community Management must be alone on an app."
+  },
   "requirements": [
-    { "text": "A LinkedIn company Page associated with the app, verified by a Page admin.", "evidence": { "type": "sourced", "sources": ["https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review"] } },
-    { "text": "Community Management: registered legal organization, commercial use case only.", "evidence": { "type": "sourced", "sources": ["https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review"] } },
-    { "text": "Community Management: verified organization website and domain.", "evidence": { "type": "sourced", "sources": ["https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review"] } }
+    {
+      "text": "A LinkedIn company Page associated with the app, verified by a Page admin.",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review"
+        ]
+      }
+    },
+    {
+      "text": "Community Management: registered legal organization, commercial use case only.",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review"
+        ]
+      }
+    },
+    {
+      "text": "Community Management: verified organization website and domain.",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review"
+        ]
+      }
+    }
   ],
   "gotchas": [
-    { "text": "Community Management API must be the only product on its developer app, so you'll run two LinkedIn apps (and two Composio auth configs) if you need both member posting and Page management.", "severity": "warning", "evidence": { "type": "sourced", "sources": ["https://learn.microsoft.com/en-ca/linkedin/shared/linkedin-api-partner-support-guide", "https://docs.composio.dev/toolkits/linkedin"] } },
-    { "text": "Approval isn't guaranteed. LinkedIn vets the developer and use case, and some API families (Sales Navigator, Compliance) are closed or partner-only.", "severity": "blocker", "evidence": { "type": "sourced", "sources": ["https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review", "https://learn.microsoft.com/en-gb/linkedin/shared/authentication/getting-access"] } },
-    { "text": "LinkedIn Marketing API versions sunset regularly (e.g. 202508 sunsets Aug 2026). Budget maintenance.", "severity": "info", "evidence": { "type": "sourced", "sources": ["https://learn.microsoft.com/en-us/linkedin/marketing/community-management/community-management-api-migration-guide"] } }
+    {
+      "text": "Community Management API must be the only product on its developer app, so you'll run two LinkedIn apps (and two Composio auth configs) if you need both member posting and Page management.",
+      "severity": "warning",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://learn.microsoft.com/en-ca/linkedin/shared/linkedin-api-partner-support-guide",
+          "https://docs.composio.dev/toolkits/linkedin"
+        ]
+      }
+    },
+    {
+      "text": "Approval isn't guaranteed. LinkedIn vets the developer and use case, and some API families (Sales Navigator, Compliance) are closed or partner-only.",
+      "severity": "blocker",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review",
+          "https://learn.microsoft.com/en-gb/linkedin/shared/authentication/getting-access"
+        ]
+      }
+    },
+    {
+      "text": "LinkedIn Marketing API versions sunset regularly (e.g. 202508 sunsets Aug 2026). Budget maintenance.",
+      "severity": "info",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://learn.microsoft.com/en-us/linkedin/marketing/community-management/community-management-api-migration-guide"
+        ]
+      }
+    }
   ],
   "blockers": [
-    { "problem": "'Request access' for Community Management is greyed out", "what_to_do": "Create a new app with the same company Page and request Community Management as its only product.", "evidence": { "type": "sourced", "sources": ["https://learn.microsoft.com/en-ca/linkedin/shared/linkedin-api-partner-support-guide"] } },
-    { "problem": "Access request rejected", "what_to_do": "Use LinkedIn's partner support form and select the API program you're appealing. Include the use case, the customers affected, and screenshots.", "evidence": { "type": "sourced", "sources": ["https://learn.microsoft.com/en-us/linkedin/shared/linkedin-api-partner-support-guide"] } },
-    { "problem": "403 Forbidden on organization endpoints", "what_to_do": "Your app lacks the approved product/tier for that permission, or the member isn't a Page admin. Check the Products tab status.", "evidence": { "type": "sourced", "sources": ["https://learn.microsoft.com/en-us/linkedin/shared/linkedin-api-partner-support-guide"] } }
+    {
+      "problem": "'Request access' for Community Management is greyed out",
+      "what_to_do": "Create a new app with the same company Page and request Community Management as its only product.",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://learn.microsoft.com/en-ca/linkedin/shared/linkedin-api-partner-support-guide"
+        ]
+      }
+    },
+    {
+      "problem": "Access request rejected",
+      "what_to_do": "Use LinkedIn's partner support form and select the API program you're appealing. Include the use case, the customers affected, and screenshots.",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://learn.microsoft.com/en-us/linkedin/shared/linkedin-api-partner-support-guide"
+        ]
+      }
+    },
+    {
+      "problem": "403 Forbidden on organization endpoints",
+      "what_to_do": "Your app lacks the approved product/tier for that permission, or the member isn't a Page admin. Check the Products tab status.",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://learn.microsoft.com/en-us/linkedin/shared/linkedin-api-partner-support-guide"
+        ]
+      }
+    }
   ],
   "agent_can_do": [
     "Map your features to LinkedIn products and tell you if you need the vetted API at all",
@@ -60,11 +155,154 @@
     "Whether a startup without much LinkedIn presence gets approved: depends on vetting; no published criteria beyond the requirements above."
   ],
   "sources": [
-    { "title": "Community Management app review", "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review" },
-    { "title": "Getting access to LinkedIn APIs", "url": "https://learn.microsoft.com/en-gb/linkedin/shared/authentication/getting-access" },
-    { "title": "LinkedIn API partner support guide", "url": "https://learn.microsoft.com/en-ca/linkedin/shared/linkedin-api-partner-support-guide" },
-    { "title": "Increasing access (tiers)", "url": "https://learn.microsoft.com/linkedin/marketing/increasing-access" },
-    { "title": "Composio LinkedIn toolkit", "url": "https://docs.composio.dev/toolkits/linkedin" }
+    {
+      "title": "Community Management app review",
+      "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review"
+    },
+    {
+      "title": "Getting access to LinkedIn APIs",
+      "url": "https://learn.microsoft.com/en-gb/linkedin/shared/authentication/getting-access"
+    },
+    {
+      "title": "LinkedIn API partner support guide",
+      "url": "https://learn.microsoft.com/en-ca/linkedin/shared/linkedin-api-partner-support-guide"
+    },
+    {
+      "title": "Increasing access (tiers)",
+      "url": "https://learn.microsoft.com/linkedin/marketing/increasing-access"
+    },
+    {
+      "title": "Composio LinkedIn toolkit",
+      "url": "https://docs.composio.dev/toolkits/linkedin"
+    }
   ],
-  "checks": []
+  "checks": [],
+  "steps": [
+    {
+      "title": "Decide what your agent needs",
+      "detail": "Post/comment as the member → self-serve 'Share on LinkedIn' + 'Sign In with LinkedIn using OpenID Connect'. Manage company Pages, read Page analytics → Community Management API (vetted). Ads → Advertising API (separate application).",
+      "owner": "agent",
+      "stage": "testing",
+      "est_time": "10 min",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://learn.microsoft.com/en-gb/linkedin/shared/authentication/getting-access",
+          "https://docs.composio.dev/toolkits/linkedin"
+        ]
+      }
+    },
+    {
+      "title": "Create the app, linked to your company Page",
+      "detail": "linkedin.com/developers/apps → Create app. You must associate a LinkedIn company Page; a Page admin must verify the app.",
+      "owner": "you",
+      "stage": "testing",
+      "est_time": "10 min",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review",
+          "https://learn.microsoft.com/en-ca/linkedin/shared/linkedin-api-partner-support-guide"
+        ]
+      }
+    },
+    {
+      "title": "Add self-serve products",
+      "detail": "Products tab → request 'Sign In with LinkedIn using OpenID Connect' and 'Share on LinkedIn'. These are granted on request after accepting terms.",
+      "owner": "you",
+      "stage": "testing",
+      "est_time": "5 min",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://learn.microsoft.com/en-gb/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+          "https://developers.frontegg.com/agen-for-work/connectors/marketplace/linkedin"
+        ]
+      }
+    },
+    {
+      "title": "Add redirect URL and connect Composio",
+      "detail": "Auth tab → Authorized redirect URLs → Composio auth config Redirect URI. Copy client ID/secret to Composio. Member posting now works for any user.",
+      "owner": "you",
+      "stage": "testing",
+      "est_time": "5 min",
+      "evidence": {
+        "type": "inferred",
+        "note": "Standard flow; hands-on not done."
+      }
+    },
+    {
+      "title": "For company Pages: create a separate app",
+      "detail": "Community Management API must be the only product on its app. If the request button is greyed out, the app already has other products.",
+      "owner": "you",
+      "stage": "production",
+      "est_time": "10 min",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://learn.microsoft.com/en-ca/linkedin/shared/linkedin-api-partner-support-guide"
+        ]
+      }
+    },
+    {
+      "title": "Apply for Development tier",
+      "detail": "Products → Community Management API → access form. Requires a registered legal organization, commercial use case, verified website/domain, and Page verification.",
+      "owner": "you",
+      "stage": "production",
+      "est_time": "1 hour",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review"
+        ]
+      }
+    },
+    {
+      "title": "Wait for vetting",
+      "detail": "LinkedIn reviews the developer and use case. No published duration; check status in the Developer Portal.",
+      "owner": "wait",
+      "stage": "production",
+      "est_time": "Not published",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://developer.linkedin.com/product-catalog/marketing/community-management-api"
+        ]
+      }
+    },
+    {
+      "title": "Build fully on Development tier, then apply for Standard",
+      "detail": "Development tier has API call restrictions. Integrate everything, then submit the Standard tier form with a screen recording showing the full OAuth flow and each feature.",
+      "owner": "you",
+      "stage": "production",
+      "est_time": "1–2 days",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://learn.microsoft.com/en-us/linkedin/marketing/community-management/community-management-overview",
+          "https://learn.microsoft.com/linkedin/marketing/increasing-access"
+        ]
+      }
+    },
+    {
+      "title": "Wait for Standard tier approval",
+      "detail": "Second review. Rejection is possible if the integration is incomplete.",
+      "owner": "wait",
+      "stage": "production",
+      "est_time": "Not published",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review"
+        ]
+      }
+    }
+  ],
+  "drafts": [
+    {
+      "title": "Community Management access request: use case",
+      "purpose": "Paste into the Development-tier access form.",
+      "content": "[Company legal name] ([website]) builds [Your product], an AI assistant for marketing teams at B2B companies. Customers' Page admins connect their LinkedIn Page so the assistant can draft posts for approval, schedule approved posts to the Page, and summarize comments and engagement on those posts.\n\nEvery post is approved by a human Page admin before publishing; the app never posts automatically or on behalf of members. We request: w_organization_social, r_organization_social, r_organization_admin. Data is used only to provide these features to the connecting organization, is not resold, and is deleted on disconnect. Commercial use; we are a registered legal entity in [country]."
+    }
+  ]
 }

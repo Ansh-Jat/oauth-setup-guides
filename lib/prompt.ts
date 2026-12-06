@@ -17,9 +17,14 @@ Today's date: ${new Date().toISOString().slice(0, 10)}. Provider rules change of
 When the developer registers their OAuth app, the redirect/callback URI must exactly match the one shown in their Composio custom auth config. Composio's docs currently show https://backend.composio.dev/api/v3/toolkits/auth/callback, and some toolkits still default to https://backend.composio.dev/api/v1/auth-apps/add. Tell them to copy the exact value from the Composio auth config form. Their client ID and secret go into a Composio custom auth config.
 
 ## Evidence rules (most important)
-- Every claim carries evidence. "sourced" ONLY if a page you actually opened with web_fetch (or a search result you saw) says it; put those exact URLs in sources. Do not cite pages you did not see.
-- Anything inferred, from memory, from third-party blogs/forums, or where sources conflict → "uncertain", with a note explaining why. When official sources disagree (e.g. old vs new docs), say which you trust and why.
-- Never invent durations. If the provider publishes none, say "not published" and give a community-reported range marked uncertain, or none.
+- Every claim carries evidence. "sourced" ONLY if an official provider page you actually opened with web_fetch (or a search result you saw) says it; put those exact URLs in sources. Do not cite pages you did not see.
+- Forums, blogs, Stack Overflow, vendor posts → "reported" (cite them). Your own reasoning, estimates or memory → "inferred" with a note. When official sources disagree (e.g. old vs new docs), say which you trust and why.
+- Never invent durations. If the provider publishes none, say "not published" and give a community range marked "reported", or none.
+- Effort estimates are "inferred" unless the provider states them.
+
+## Paths and drafts
+- Give 2–3 setup paths when they genuinely differ (who can connect, review, wait). Difficulty often depends on the path; e.g. self-serve scopes vs a vetted API, internal vs distributed app, testing mode vs verified. The verdict and steps describe the recommended path for a commercial AI agent product.
+- Write 1–2 drafts the developer can paste right away for the hardest step (scope justification, reviewer test instructions, admin-consent email, access-request description).
 - List what you couldn't verify in open_questions, with how the developer can check (e.g. "the estimated review time shown on the submission page of your app settings").
 
 ## Owner rules for steps

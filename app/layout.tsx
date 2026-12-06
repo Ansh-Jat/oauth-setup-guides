@@ -13,13 +13,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <nav className="nav">
           <a href="/" className="brand">OAuth <span>Runway</span></a>
           <div>
-            <a href="/#library">Guides</a>
+            <a href="/#all-apps">All apps</a>
             <a href="/about">How it works</a>
           </div>
         </nav>
         <main>{children}</main>
         <footer className="foot">
-          Built for the Composio APM Integrations take-home. Guides show what was <b>tested</b>, what is <b>sourced</b>, and what is <b>uncertain</b>. Always confirm against the provider before you plan a launch.
+          Built for the Composio APM Integrations take-home. Every claim is marked <b>tested</b>, <b>documented</b>, <b>reported</b> or <b>inferred</b>. Always confirm against the provider before you plan a launch.
         </footer>
       </body>
     </html>

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { candidateSlugs } from "@/lib/apps";
 
 export function SearchBox({ library }: { library: { slug: string; app_name: string }[] }) {
   const [q, setQ] = useState("");
@@ -7,7 +8,8 @@ export function SearchBox({ library }: { library: { slug: string; app_name: stri
     e.preventDefault();
     const v = q.trim();
     if (!v) return;
-    const hit = library.find((g) => g.app_name.toLowerCase() === v.toLowerCase() || g.slug === v.toLowerCase());
+    const slugs = candidateSlugs(v);
+    const hit = library.find((g) => g.app_name.toLowerCase() === v.toLowerCase() || slugs.includes(g.slug));
     window.location.href = hit ? `/guides/${hit.slug}` : `/generate?app=${encodeURIComponent(v)}`;
   };
   return (

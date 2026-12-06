@@ -5,9 +5,9 @@ const evidence = {
   properties: {
     type: {
       type: "string",
-      enum: ["sourced", "uncertain"],
+      enum: ["sourced", "reported", "inferred"],
       description:
-        "sourced = a page you actually opened says this (list it in sources). uncertain = inferred, outdated, conflicting, or only seen in third-party posts.",
+        "sourced = an OFFICIAL provider page you actually opened says this (list it in sources). reported = community forums, blogs or third-party posts say it (list them). inferred = your own reasoning, no direct source.",
     },
     sources: { type: "array", items: { type: "string" }, description: "Exact URLs you opened that support the claim." },
     note: { type: "string", description: "Why uncertain, or a nuance about the source (e.g. sources conflict)." },
@@ -59,9 +59,40 @@ export const guideToolSchema = {
     },
     portal_url: { type: "string", description: "Developer console URL where the OAuth app is created." },
     authorize_url: { type: "string", description: "The provider's OAuth 2.0 authorization endpoint URL, if found." },
+    paths: {
+      type: "array",
+      description:
+        "2–3 genuinely different ways to ship (e.g. internal/single-workspace app, unlisted/unverified app with caps, reviewed/listed app; or self-serve scopes vs a vetted API). Mark the one a commercial AI agent product should take as recommended. The steps below must follow the recommended path.",
+      items: {
+        type: "object",
+        properties: {
+          name: { type: "string" },
+          recommended: { type: "boolean" },
+          difficulty: { type: "string", enum: ["easy", "medium", "hard", "gated"] },
+          who_can_connect: { type: "string", description: "Who can connect on this path, e.g. 'Only your own workspace', 'Up to 100 test users', 'Anyone'." },
+          wait: { type: "string", description: "Provider wait on this path, e.g. 'None' or '~6 weeks'." },
+          note: { type: "string", description: "One sentence: when to choose it and its main catch." },
+        },
+        required: ["name", "difficulty", "who_can_connect", "wait", "note"],
+      },
+    },
+    drafts: {
+      type: "array",
+      description:
+        "1–2 ready-to-paste texts the developer will need for THIS provider's setup or review, written by you now: e.g. scope justification, reviewer test instructions, admin-consent email to customers, access-request use-case description. Use [Your product] style placeholders for unknown details.",
+      items: {
+        type: "object",
+        properties: {
+          title: { type: "string" },
+          purpose: { type: "string", description: "Where to paste it / what it's for." },
+          content: { type: "string" },
+        },
+        required: ["title", "purpose", "content"],
+      },
+    },
     steps: {
       type: "array",
-      description: "Ordered steps from zero to production. 5–12 steps.",
+      description: "Ordered steps from zero to production for the recommended path. 5–12 steps.",
       items: {
         type: "object",
         properties: {
@@ -109,7 +140,7 @@ export const guideToolSchema = {
     },
   },
   required: [
-    "app_name", "scope_of_guide", "verdict", "summary", "composio", "steps", "requirements",
+    "app_name", "scope_of_guide", "verdict", "summary", "composio", "paths", "drafts", "steps", "requirements",
     "gotchas", "blockers", "agent_can_do", "you_must_do", "open_questions", "sources",
   ],
 } as const;
