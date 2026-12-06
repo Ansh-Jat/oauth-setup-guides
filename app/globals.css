@@ -280,3 +280,4 @@ main { max-width: 760px; margin: 0 auto; padding: 0 20px 72px; }
 .bm-M { background: transparent; border: 1.5px solid #b9b4ab; width: 9px; height: 9px; }
 .bm-X { background: #c2412d; }
 .small { font-size: 13px; }
+.walkthrough { font-size: 14px; color: var(--ink-2, #444); margin: 6px 0 0; }

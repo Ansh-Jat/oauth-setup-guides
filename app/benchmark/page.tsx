@@ -1,7 +1,7 @@
 import facts from "@/data/benchmark-facts.json";
 import results from "@/data/benchmark-results.json";
 
-export const metadata = { title: "Benchmark vs Composio's guides — OAuth Runway" };
+export const metadata = { title: "How our guides fit with Composio's walkthroughs — OAuth Runway" };
 
 type Code = "C" | "P" | "M" | "X";
 const VALUE: Record<Code, number> = { C: 1, P: 0.5, M: 0, X: 0 };
@@ -56,11 +56,11 @@ export default function Benchmark() {
 
   return (
     <div className="prose">
-      <h1>Benchmark: our guides vs Composio&apos;s</h1>
+      <h1>How our guides fit with Composio&apos;s walkthroughs</h1>
       <p>
-        Composio already publishes a setup guide for each app at <code>composio.dev/auth/&lt;app&gt;</code>. We compared our
-        guides with theirs for the 9 apps where both exist. We ran two tests, one in each direction, because grading only on our own
-        fact list would be rigged in our favour.
+        Composio already publishes a click-by-click setup walkthrough for each app at <code>composio.dev/auth/&lt;app&gt;</code>. Before
+        building more, we wanted to know where our guides add something and where they fall short. We compared both for the 9 apps where both
+        exist, in both directions, because grading only on our own fact list would be rigged in our favour.
       </p>
 
       <div className="bm-headline">
@@ -83,9 +83,10 @@ export default function Benchmark() {
           is and what to paste. Ours answer the planning question first: will this take a day or two months, and what will block launch.
         </li>
         <li>
-          <b>Composio&apos;s guides miss most launch-plan facts.</b> Of {aC.n} planning facts, they fully cover {aCt.C}, partly cover {aCt.P}, and
-          miss {aCt.M}. None of them mention HubSpot&apos;s 25-install cap, Slack&apos;s 1-request-per-minute limit for unlisted apps, Google&apos;s
-          100-user cap or Microsoft&apos;s publisher verification. Those are exactly the things that turn a weekend integration into a multi-week project.
+          <b>Launch-plan facts are the gap we fill.</b> The walkthroughs are built to get the app configured, so most planning facts are out of
+          their scope: of {aC.n}, they fully cover {aCt.C} and partly cover {aCt.P}. Facts like HubSpot&apos;s 25-install cap, Slack&apos;s limit for
+          unlisted apps, Google&apos;s 100-user cap and Microsoft&apos;s publisher verification are what turn a weekend integration into a multi-week
+          project, so they are what our guides lead with.
         </li>
         <li>
           <b>Our guides cover most of Composio&apos;s setup steps, but not all.</b> Of {bO.n} setup facts we fully cover {bOt.C}, partly
@@ -93,7 +94,7 @@ export default function Benchmark() {
           &ldquo;Use your own developer authentication&rdquo;, copy the <code>ac_</code> ID), plus a few sharp details listed below.
         </li>
         <li>
-          <b>The best product combines both:</b> our planning layer on top of Composio&apos;s walkthroughs. Each of our guides could link to the matching Composio walkthrough.
+          <b>The two work best together:</b> our guide to decide and plan, Composio&apos;s walkthrough to click through the setup. Each of our guides for these 9 apps now links to the matching walkthrough.
         </li>
       </ul>
 

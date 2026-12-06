@@ -2,7 +2,7 @@ import type { Evidence, EvidenceType, Guide, Step } from "@/lib/types";
 import { ShareBar } from "./ShareBar";
 import { DraftBlock } from "./DraftBlock";
 import { ComposioBadge } from "./ComposioBadge";
-import { guideComposioStatus, COMPOSIO_SOURCE } from "@/lib/composio";
+import { guideComposioStatus, COMPOSIO_SOURCE, composioWalkthrough } from "@/lib/composio";
 
 /** Display name + CSS key for each evidence type ("uncertain" is legacy → inferred). */
 export const EV: Record<EvidenceType, { label: string; key: string }> = {
@@ -99,6 +99,12 @@ export function GuideView({ g, shareUrl }: { g: Guide; shareUrl?: string }) {
         <h1>{g.app_name}</h1>
         <p className="scope">{g.scope_of_guide}</p>
         <p className="badges"><ComposioBadge status={cstatus} /></p>
+        {composioWalkthrough(g.slug) && (
+          <p className="walkthrough">
+            This guide is the plan. For screenshots of each screen, use it alongside{" "}
+            <a href={composioWalkthrough(g.slug)} target="_blank" rel="noreferrer">Composio&apos;s click-by-click walkthrough for {g.app_name}</a>.
+          </p>
+        )}
         {g.generated_by === "live-agent" && (
           <p className="unreviewed">
             Written by the research agent on {g.last_checked} and not yet reviewed by a person. Guides are reused for 30 days.{" "}

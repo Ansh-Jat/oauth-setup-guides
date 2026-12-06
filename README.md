@@ -7,13 +7,14 @@
 - Index: 100 OAuth apps. 8 hand-checked guides (5 with hands-on tests) chosen to cover every kind of setup path: GitHub and Notion (easy), Slack, HubSpot and Microsoft Outlook (medium), Gmail (hard), LinkedIn company Pages (gated).
 - Live: type any other app name or website, and a research agent investigates it in 1–3 minutes, streaming its progress, then publishes a guide with a permanent link.
 
-## Benchmark vs Composio's own guides
+## Who it's for
 
-We compared our guides with composio.dev/auth/* for 9 apps, in both directions, with the same LLM judge and prompt ([/benchmark](https://oauth-setup-guides-ten.vercel.app/benchmark)):
+**A small team building an AI agent on Composio** (one or two engineers) whose customers now want the agent to act in Gmail, Slack or Salesforce *under the team's own name*. They started on Composio's managed OAuth app, and now an enterprise customer wants their brand on the consent screen, or they need their own rate limits. They have to decide this week: *do we promise this integration for next month's launch?*
 
-- **Test A, planning facts (our list, committed before scoring):** ours 100%, Composio 28%. Composio's walkthroughs don't mention install caps, rate limits for unlisted apps, review timelines or publisher verification.
-- **Test B, setup facts (picked by the judge from Composio's pages):** ours 60%. Our gaps are mostly the Composio-dashboard steps (OAuth2, "Use your own developer authentication", the ac_ ID) and a few details like Slack's Verification Token and Azure's secret Value vs Secret ID.
-- Found one stale instruction in Composio's Salesforce guide (Connected Apps toggle; Salesforce now requires a Support request).
+The pain is real and recent:
+- Google developers report verification stuck "under review" for 8+ weeks, past the stated 4 to 6 weeks, with customers waiting ([Google Developer forum](https://discuss.google.dev/t/oauth-data-access-verification-stuck-under-review-for-8-weeks-sensitive-scope-only-spreadsheets-no-trust-safety-contact/375352), [another thread](https://discuss.google.dev/t/oauth-verification-stuck-on-privacy-policy-phase-for-over-6-weeks/350271)).
+- Agent builders on Slack discovered in March 2026 that their non-Marketplace apps can read only 15 messages a minute, after the grace period for older installs ended ([DEV Community](https://dev.to/helen_mireille_47b02db70c/slack-just-throttled-your-openclaw-agent-you-probably-havent-noticed-yet-d4)).
+- Composio's own migration guide tells developers to submit for Google verification *before* switching and keep users on the managed app until approved ([Composio docs](https://docs.composio.dev/docs/migration-guide/managed-to-own-app)). The timeline decides the plan.
 
 ## The problem, as I understood it
 
@@ -42,6 +43,19 @@ The developer's real question is a planning one: *can I launch next week, or is 
 10. **100-app index.** Checked guides open instantly; agent guides are reused for 30 days (marked unreviewed, with "Research again"); the rest are generated on demand. The list is popular OAuth apps; the agent confirms details when it researches one.
 11. **Composio-aware.** Each guide says whether a managed app exists (launch today, switch later) and warns that the redirect URI must be copied from the auth config, because Composio's docs show three different callback URLs.
 
+## Trade-offs I made
+
+- **8 deep guides over 30 shallow ones.** A wrong timeline costs a developer weeks, so depth and correctness came first. Breadth comes from the live agent.
+- **The agent researches but doesn't register apps.** It could fill some forms, but registering needs the developer's login and their acceptance of legal terms. I kept a human on those steps and used a browser agent only for my own test accounts.
+- **Honest labels over confident answers.** Showing "Inferred" on an unpublished timeline makes a guide look less certain, but a confident wrong answer is worse for planning.
+- **Live runs take 1 to 3 minutes and cost money.** Faster, cheaper runs would mean fewer pages read. I chose accuracy, and reuse each generated guide for 30 days to cut repeat cost.
+
+## How I'd measure success
+
+- **North star:** the share of developers who choose the right setup path on their first try (for example, start on Composio's managed app and submit for Google verification in parallel), measured by a one-question follow-up a week later.
+- **Supporting:** time from search to verdict (target under 10 seconds for library apps), live-run completion rate, how often guides are shared or copied, and verdict accuracy when a guide is spot-checked hands-on.
+- **Guardrails:** cost per live run, the share of claims labelled Inferred, and the share of guides older than 90 days.
+
 ## What I verified, corrected, and couldn't verify
 
 See `/about#verification` in the app for the full table. Highlights:
@@ -58,6 +72,23 @@ See `/about#verification` in the app for the full table. Highlights:
 - **Corrected:** LinkedIn is not uniformly gated. Composio's default scopes are self-serve; only company-Page scopes need the vetted API.
 - **Conflict flagged:** Notion's older vs newer docs disagree on whether public integrations need review.
 - **Couldn't verify:** durations providers don't publish (CASA assessment, LinkedIn tiers, HubSpot listing review, Microsoft Partner verification). These are shown as "not published" or as community ranges marked uncertain.
+
+## How our guides fit with Composio's walkthroughs
+
+Composio already has click-by-click setup walkthroughs at composio.dev/auth/*. Before building more, I checked where our guides add something and where they fall short, for the 9 apps where both exist, in both directions, with the same LLM reader and prompt ([details and caveats](https://oauth-setup-guides-ten.vercel.app/benchmark)):
+
+- **Launch-plan facts** (install caps, review timelines, publisher verification) are mostly outside the walkthroughs' scope; that is the gap our guides fill.
+- **Setup details** from the walkthroughs: our guides cover about 60%. The misses are mostly Composio-dashboard steps (choose OAuth2, "Use your own developer authentication", copy the `ac_` ID) plus details like Slack's Verification Token.
+- So the two work best together: our guide to decide and plan, the walkthrough to click through. Each of our guides for these apps now links to the matching walkthrough.
+- One walkthrough instruction looks out of date: Salesforce's docs say re-enabling Connected App creation now needs a Support request, not a settings toggle.
+
+## What I'd do next (in order)
+
+1. **Add a "Was this accurate?" button** on every claim, so developers report when a provider changes something. This is the cheapest way to keep 100 guides fresh.
+2. **Add the Composio-side steps** to every guide (auth config, OAuth2, own credentials, the `ac_` ID), closing the gap found above.
+3. **Run the agent on all 100 apps** and have a person review each guide, starting with the apps Composio users connect most.
+4. **Let the agent do more of the setup** with the developer watching in their own browser (fill forms, stop at logins and legal terms).
+5. **Alert developers when a provider changes its rules**, for example the next Slack or Google policy change, for guides they've saved.
 
 ## Run it locally
 
