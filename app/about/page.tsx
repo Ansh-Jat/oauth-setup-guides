@@ -37,6 +37,8 @@ export default function About() {
       <ol>
         <li><b>Research.</b> Claude with web search and web fetch looks for the provider's app-registration, scopes, distribution, review, partner-program and rate-limit docs, guided by a checklist of the things that change timelines.</li>
         <li><b>Structured output.</b> The agent must submit the guide through a strict schema: every claim carries evidence, and every step has an owner and a stage.</li>
+        <li><b>Quote check (code, not the model).</b> Every "Documented" claim must carry a short verbatim quote from the page it cites. Code looks for that quote in the text of the page the agent actually fetched; if it isn't there, the claim is downgraded to Inferred. Other tools ask the same model to fact-check itself; this check can't be talked into a pass.</li>
+        <li><b>Runs survive a closed tab.</b> Each run gets a link. The work continues on the server after you leave, saving progress at every stage, and the link opens the finished guide.</li>
         <li><b>Citation audit (deterministic code, not the model).</b> Every "sourced" claim is matched against the pages the agent actually opened. Claims citing pages it never saw are downgraded to inferred.</li>
         <li><b>Live probes.</b> The server calls the provider's authorization endpoint with a fake client ID (a live endpoint rejects it with an error), looks for an OAuth discovery document, and checks that source links resolve.</li>
         <li><b>Save and share.</b> The guide gets a permanent link.</li>

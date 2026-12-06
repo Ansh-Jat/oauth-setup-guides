@@ -68,7 +68,12 @@ export async function POST(req: Request) {
       send({ type: "saved", id });
     } catch (e: any) {
       snap.status = "error";
-      snap.error = e?.message || "Something went wrong.";
+      const msg = String(e?.message || "Something went wrong.");
+      snap.error = /credit balance|billing/i.test(msg)
+        ? "Live research is paused because this demo's API credit ran out. All library guides and earlier agent guides still work."
+        : /rate.?limit|429|overloaded|529/i.test(msg)
+          ? "The AI service is busy right now. Please try again in a minute."
+          : msg;
       send({ type: "error", message: snap.error! });
     } finally {
       await persist();

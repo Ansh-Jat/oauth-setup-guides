@@ -105,8 +105,8 @@ export async function runAgent(appInput: string, emit: (e: AgentEvent) => void):
   const seen = new Set<string>();
 
   const tools: any[] = [
-    { type: "web_search_20250305", name: "web_search", max_uses: 8 },
-    { type: "web_fetch_20250910", name: "web_fetch", max_uses: 12, max_content_tokens: 12000 },
+    { type: "web_search_20250305", name: "web_search", max_uses: 5 },
+    { type: "web_fetch_20250910", name: "web_fetch", max_uses: 7, max_content_tokens: 5000 },
     {
       name: "submit_guide",
       description: "Submit the finished guide. Call exactly once, at the end.",
