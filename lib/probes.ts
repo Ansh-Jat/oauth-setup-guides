@@ -57,7 +57,7 @@ export function auditCitations(g: Guide, fetched: Set<string>, seen: Set<string>
   const glimpsed = new Set([...seen].map(norm));
   const pageText = new Map([...pages].map(([u, t]) => [norm(u), t]));
   let sourced = 0, fullyRead = 0, snippetOnly = 0, downgraded = 0;
-  let quoted = 0, quoteOk = 0, quoteBad = 0, noQuote = 0;
+  let quoted = 0, quoteOk = 0, quoteBad = 0, noQuote = 0, unchecked = 0;
 
   for (const ev of allEvidence(g)) {
     if (ev.type !== "sourced") continue;
@@ -65,13 +65,15 @@ export function auditCitations(g: Guide, fetched: Set<string>, seen: Set<string>
     const srcs = (ev.sources || []).map(norm);
     if (srcs.some((s) => read.has(s))) {
       fullyRead++;
-      const texts = srcs.map((s) => pageText.get(s)).filter(Boolean) as string[];
+      // Pages rendered by JavaScript (e.g. help.salesforce.com) come back as a near-empty shell.
+      // Checking a quote against a shell would wrongly fail it, so such pages count as "not checkable".
+      const texts = srcs.map((s) => pageText.get(s)).filter((t): t is string => Boolean(t) && words(t!).length >= 250);
       if (!ev.quote) {
         noQuote++;
       } else if (!texts.length) {
         // page was opened but returned no text we can check (e.g. a PDF)
-        quoted++;
-        ev.note = [ev.note, "Quote not checkable: the cited page had no readable text."].filter(Boolean).join(" ");
+        quoted++; unchecked++;
+        ev.note = [ev.note, "Quote not checkable by code: the cited page returned little readable text (often a JavaScript-rendered page). Open the link to confirm."].filter(Boolean).join(" ");
       } else if (texts.some((t) => quoteOnPage(ev.quote!, t))) {
         quoted++; quoteOk++;
         ev.quote_verified = true;
@@ -100,7 +102,7 @@ export function auditCitations(g: Guide, fetched: Set<string>, seen: Set<string>
     {
       label: "Quote check",
       result: quoteBad === 0 && quoteOk > 0 ? "pass" : "info",
-      detail: `${quoteOk} of ${quoted} quotes found word-for-word on the cited page by code; ${quoteBad} not found (claim downgraded to inferred); ${noQuote} claims gave no quote.`,
+      detail: `${quoteOk} of ${quoted} quotes found word-for-word on the cited page by code; ${quoteBad} not found (claim downgraded to inferred); ${unchecked} not checkable (page had no readable text); ${noQuote} claims gave no quote.`,
     },
   ];
 }
