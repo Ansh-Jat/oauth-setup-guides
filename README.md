@@ -2,7 +2,7 @@
 
 **Live:** https://oauth-setup-guides-ten.vercel.app · Example live-generated guide: [Zoom](https://oauth-setup-guides-ten.vercel.app/g/zoom-mx9fk8by)
 
-**How long until your users can connect this app?** Look up an app and get a shareable plan for creating your own OAuth app with the provider and getting it approved: difficulty, time to each milestone, hands-on effort, cost, blockers, and which steps an agent can do for you. Every claim is marked **Tested**, **Sourced** or **Uncertain**.
+**How long until your users can connect this app?** Look up an app and get a shareable plan for creating your own OAuth app with the provider and getting it approved: difficulty, time to each milestone, hands-on effort, cost, blockers, and which steps an agent can do for you. Every claim is marked **Tested**, **Documented**, **Reported** or **Inferred**.
 
 - Index: 100 OAuth apps. 8 hand-checked guides (5 with hands-on tests) chosen to cover every kind of setup path: GitHub and Notion (easy), Slack, HubSpot and Microsoft Outlook (medium), Gmail (hard), LinkedIn company Pages (gated).
 - Live: type any other app name or website, and a research agent investigates it in 1–3 minutes, streaming its progress, then publishes a guide with a permanent link.
