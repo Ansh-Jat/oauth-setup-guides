@@ -1,0 +1,108 @@
+{
+  "written": "2026-12-06",
+  "method": "Facts that change a developer's launch plan, fixed before scoring. Each is backed by the provider's docs or our hands-on test. Both guides for an app are judged against the same list by the same automated reader.",
+  "apps": {
+    "slack": {
+      "composio": "https://composio.dev/auth/slack_custom",
+      "ours": "https://oauth-setup-guides-ten.vercel.app/guides/slack",
+      "facts": [
+        "Apps not approved for the Slack Marketplace get conversations.history / conversations.replies limited to about 1 request per minute (15 messages)",
+        "Marketplace review requires the app to be installed in at least 10 active workspaces",
+        "Marketplace review can take weeks (up to about 10 weeks) and has a preliminary and a functional stage",
+        "Public distribution must be activated (Manage Distribution) for other workspaces to install the app",
+        "Composio offers a Slack-approved managed 'Standard' app with higher rate limits, as an alternative to your own app",
+        "Workspace admins may need to approve installing the app"
+      ]
+    },
+    "gmail": {
+      "composio": "https://composio.dev/auth/gmail",
+      "ours": "https://oauth-setup-guides-ten.vercel.app/guides/gmail",
+      "facts": [
+        "Gmail read/modify scopes are restricted scopes that need Google OAuth verification before public use",
+        "Restricted scopes can require an annual third-party security assessment (CASA)",
+        "Verification for restricted scopes takes weeks (Google cites about 6 weeks)",
+        "An unverified app is limited to 100 users (test users)",
+        "In Testing mode, user authorizations expire after 7 days",
+        "Choosing 'Internal' avoids verification but only works for Google Workspace accounts in your own organization"
+      ]
+    },
+    "github": {
+      "composio": "https://composio.dev/auth/github",
+      "ours": "https://oauth-setup-guides-ten.vercel.app/guides/github",
+      "facts": [
+        "Registering a GitHub OAuth App needs no review or approval",
+        "Organizations can restrict third-party OAuth apps, so an org owner may need to approve the app before it can see org repositories",
+        "A redirect URI that doesn't match the registered one gives 'The redirect_uri is not associated with this application'",
+        "GitHub Apps are an alternative to OAuth Apps with finer-grained permissions",
+        "The 'repo' scope grants broad access to private repositories, so scopes should be minimal"
+      ]
+    },
+    "notion": {
+      "composio": "https://composio.dev/auth/notion",
+      "ours": "https://oauth-setup-guides-ten.vercel.app/guides/notion",
+      "facts": [
+        "You must choose OAuth (public, multi-workspace) rather than an internal/API-token integration to serve many customers",
+        "No Notion review is needed for users to connect; review applies only to a Marketplace listing",
+        "During consent, users choose which pages the integration can access, so it only sees shared pages",
+        "Each user connects separately (access is per user, not per workspace)",
+        "The redirect URI must be registered on the Notion connection/integration"
+      ]
+    },
+    "hubspot": {
+      "composio": "https://composio.dev/auth/hubspot",
+      "ours": "https://oauth-setup-guides-ten.vercel.app/guides/hubspot",
+      "facts": [
+        "Unlisted Marketplace-distribution apps on the new developer platform are capped at 25 installs",
+        "A Marketplace listing requires at least 3 active installs",
+        "Marketplace listings go through a HubSpot review",
+        "New developer-platform apps are created with the HubSpot CLI (projects)",
+        "Private distribution is limited to a small number of allowlisted accounts"
+      ]
+    },
+    "linkedin": {
+      "composio": "https://composio.dev/auth/linkedin",
+      "ours": "https://oauth-setup-guides-ten.vercel.app/guides/linkedin",
+      "facts": [
+        "Creating a LinkedIn app requires associating a LinkedIn company Page, verified/approved by a Page admin",
+        "Sign In with LinkedIn (OpenID Connect) and Share on LinkedIn are self-serve products",
+        "Posting as or managing company Pages needs the Community Management API, which LinkedIn must approve",
+        "Community Management API access is only for registered legal organizations and approval isn't guaranteed",
+        "Community Management API must be the only product on its app"
+      ]
+    },
+    "outlook": {
+      "composio": "https://composio.dev/auth/outlook",
+      "ours": "https://oauth-setup-guides-ten.vercel.app/guides/outlook",
+      "facts": [
+        "Users can't consent to a new multitenant app from an unverified publisher; publisher verification is needed",
+        "Publisher verification requires a Microsoft AI Cloud Partner Program (Partner One) account",
+        "Some tenants require an admin to grant consent for your app",
+        "Client secrets expire and must be rotated",
+        "You must pick supported account types (work/school and/or personal accounts)"
+      ]
+    },
+    "calendly": {
+      "composio": "https://composio.dev/auth/calendly",
+      "ours": "https://oauth-setup-guides-ten.vercel.app/guides/calendly",
+      "facts": [
+        "Creating a production Calendly OAuth app needs no review",
+        "PKCE (S256) is mandatory; requests without it fail",
+        "Sandbox and Production are separate apps; Production requires an HTTPS redirect",
+        "The client secret is shown only once at creation",
+        "Refresh tokens are single-use and rotate",
+        "At least one scope must be selected when creating the app"
+      ]
+    },
+    "salesforce": {
+      "composio": "https://composio.dev/auth/salesforce",
+      "ours": "https://oauth-setup-guides-ten.vercel.app/g/salesforce-mxc5hxv3",
+      "facts": [
+        "New Connected Apps can no longer be created (Spring '26); use an External Client App",
+        "End users can't authorize an app an admin hasn't installed (uninstalled-app restriction)",
+        "Salesforce allows only 5 active refresh tokens per user per app",
+        "An AppExchange listing requires a Security Review that takes weeks",
+        "Orgs with IP restrictions may need Composio's IPs allowlisted"
+      ]
+    }
+  }
+}
