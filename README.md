@@ -19,6 +19,15 @@ We compared our guides with composio.dev/auth/* for 9 apps, in both directions, 
 
 A developer building an agent on Composio can start on Composio's managed OAuth app, but will usually need their **own** OAuth app: to show their brand on the consent screen, use custom scopes, get their own rate limits, or because no managed app exists. Registering one is often 10 minutes of work. Getting it approved for *every* user can be 10 weeks. Provider docs describe the steps but hide the timeline, so developers can't plan a launch.
 
+## Scope I chose, and why
+
+The developer's real question is a planning one: *can I launch next week, or is this a two-month project?* So I focused on the **approval path**, not on the OAuth code. Every guide answers that question first, then gives the steps.
+
+- **In scope:** difficulty, time to each milestone, effort, cost, blockers and fixes, the agent/human split, ready-to-paste drafts, and evidence labels on every claim.
+- **8 library guides chosen for variety, not popularity:** every kind of gate is covered once. Self-serve (GitHub, Notion, Calendly), a review or install cap before broad launch (Slack, HubSpot, Outlook), mandatory multi-week verification (Gmail) and partner approval (LinkedIn company Pages).
+- **Live generation for everything else**, because no library of 100 stays fresh. The agent fills the gaps on demand.
+- **Out of scope:** writing the developer's OAuth code (Composio already handles it), and completing approvals, which take weeks and need the developer's legal identity.
+
 ## Key decisions
 
 1. **Two milestones.** Every guide separates *working for you* (testing) from *working for every user* (production). The surprises live in between: Google's lifetime 100-user cap and 7-day token expiry, Slack's 1-request/minute throttle for unlisted apps, HubSpot's 25-install cap before listing, Microsoft blocking user consent for unverified publishers.
@@ -26,7 +35,7 @@ A developer building an agent on Composio can start on Composio's managed OAuth 
 3. **Agent / You / Wait on every step.** This shows what can be delegated (research, drafting policies and scope justifications, choosing minimal scopes, checking config) and what can't (logins, legal terms, identity verification, payments, videos).
 4. **Quotes are checked by code.** Every "Documented" claim in a live guide carries a short verbatim quote; code confirms the quote is on the page the agent fetched, or downgrades the claim. Runs also survive a closed tab: each has a link, and work continues server-side with progress saved at every stage.
 5. **Evidence is checked by code, not trusted from the model.** The live agent must cite URLs. The server then checks each "sourced" claim against the pages the agent actually opened and downgrades the rest to "uncertain". It also probes the provider's live authorization endpoint with a fake client ID and checks source links.
-6. **The agent doesn't create apps on your behalf.** Registering requires the developer's logins and acceptance of legal terms. I did hands-on attempts myself for the library (see below), and guides mark those steps as *You*.
+6. **Agents attempt the setup; a human signs in.** For the library, a browser agent (Claude in Chrome) went through the real setup flows on GitHub, Google Cloud, Notion, LinkedIn and Calendly in my accounts. I did only the logins and accepted the legal terms. What it found changed the guides (see below). The live web agent researches and probes but does not register apps, because that needs the developer's logins and legal acceptance. Guides mark those steps as *You*.
 7. **Setup paths.** Difficulty depends on how you ship (internal app vs. unlisted vs. Marketplace; self-serve scopes vs. a vetted API). Guides compare 2–3 paths by who can connect and the provider wait; the headline rating is the recommended path's rating.
 8. **Four evidence labels:** Tested, Documented (official docs), Reported (community / third-party), Inferred (our reasoning or estimates).
 9. **Ready-to-paste drafts** for the hardest step of each setup (scope justifications, reviewer test steps, admin-consent emails).
@@ -77,7 +86,9 @@ No credentials are committed to this repo.
 
 ## Limitations
 
-- 7 library guides, not 100. The schema and agent are built to fill the library, so the next step is running the agent on the top-100 list and having a human review each guide.
-- The citation audit catches invented sources, not outdated ones. Guides show a "checked" date.
-- Review durations are estimates; none of these approvals were completed.
-- No caching or rate limiting on live runs yet (a few cents each).
+- 8 hand-checked guides, not 100. The other apps in the 100-app index get a live agent guide, reused for 30 days and marked as not reviewed. The next step is running the agent on the whole list and having a human review each guide.
+- The quote check catches invented or misquoted sources, not outdated ones. Guides show a "checked" date.
+- Review durations providers don't publish are estimates or community reports, labelled as such. No approvals were completed.
+- Pages that load their text with JavaScript can't be quote-checked; those claims keep their label with a note to open the link.
+- A live run costs roughly $0.30 to $1 in Claude API usage (web search and page reads). There is no per-user rate limit yet.
+- Hands-on tests were done once, in December 2026. Provider forms change, so tested claims carry that date.
