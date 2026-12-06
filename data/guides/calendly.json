@@ -1,0 +1,437 @@
+{
+  "app_name": "Calendly",
+  "scope_of_guide": "Calendly API v2 (REST) via a self-registered OAuth 2.1 app (authorization code + PKCE S256) created in Calendly Developer tools. It does not cover the Calendly MCP server, personal access tokens, or the partner/integrations directory listing. Researched by the live agent, then checked hands-on and promoted to the library.",
+  "website": "https://developer.calendly.com",
+  "portal_url": "https://calendly.com/app/developer",
+  "authorize_url": "https://auth.calendly.com/oauth/authorize",
+  "verdict": {
+    "difficulty": "easy",
+    "headline": "Self-serve, and we confirmed it: a Production OAuth app was created in minutes with no review. The work is in PKCE, rotating refresh tokens and having a privacy policy ready.",
+    "time_to_testing": "~15–30 minutes (Sandbox app)",
+    "time_to_production": "Same day (tested: Production app created instantly, no review step)",
+    "hands_on_effort": "~1–2 hours (create two apps, choose scopes, set up Composio auth config, privacy policy check)",
+    "cost": "None found. The API works on any Calendly plan including Free, except 3 Enterprise-only endpoints (activity log, delete invitee data, delete scheduled event data).",
+    "evidence": {
+      "type": "tested",
+      "sources": [
+        "https://calendly.com/app/developer",
+        "https://developer.calendly.com/docs/authentication/creating-an-oauth-app"
+      ],
+      "note": "2026-12-06: created a real Production app; no review, verification or approval step appeared. Consent screen worked immediately."
+    }
+  },
+  "summary": "Calendly's OAuth registration is self-serve. You create a Sandbox app for development and a separate Production app (HTTPS redirect only) for real customers, and you choose scopes at creation time. The official docs describe no review, verification or install cap, so difficulty is low. The main things to watch are single-use refresh-token rotation and that the client secret is shown only once.",
+  "composio": {
+    "managed_oauth": "yes",
+    "note": "Composio's Calendly toolkit page says it provides a managed OAuth app, and that you can later add your own Calendly OAuth app in the dashboard so the consent screen shows your company name. For your own app, Composio's guide shows redirect URI https://backend.composio.dev/api/v3/toolkits/auth/callback (https, no trailing slash). Copy the exact value from your Composio auth config form. Paste the client ID and secret into a Composio custom auth config ('Use your own developer authentication'). Composio's guide lists scope names (e.g. events:read, webhook_subscriptions:write) that do not match Calendly's current scope catalog (scheduled_events:read, webhooks:write). Trust Calendly's catalog."
+  },
+  "paths": [
+    {
+      "name": "Own Production OAuth app (self-serve) bound to Composio custom auth config",
+      "difficulty": "easy",
+      "who_can_connect": "Any Calendly user (Production app, https redirect)",
+      "wait": "None documented",
+      "note": "Recommended for a commercial agent: you get your own branding on the consent screen and own the app; the catch is you must manage scopes, secret storage and refresh-token rotation.",
+      "recommended": true
+    },
+    {
+      "name": "Composio managed OAuth app",
+      "difficulty": "easy",
+      "who_can_connect": "Any Calendly user, via Composio's shared app",
+      "wait": "None",
+      "note": "Fastest way to ship; the consent screen shows Composio's app rather than your brand, and you do not control scopes or app settings.",
+      "recommended": false
+    },
+    {
+      "name": "Sandbox OAuth app only",
+      "difficulty": "easy",
+      "who_can_connect": "Your own development/test accounts (Calendly says Sandbox is for development and testing, not real customer data)",
+      "wait": "None",
+      "note": "Use for testing with localhost redirects only; do not use for customers.",
+      "recommended": false
+    }
+  ],
+  "drafts": [
+    {
+      "title": "Developer-support inquiry (optional): confirm production readiness",
+      "purpose": "Email to Calendly developer support (https://calendly.com/help/developer-support) if you want written confirmation that no review applies, or to ask about directory/partner listing.",
+      "content": "Subject: Production OAuth app for [Your product] – confirming requirements\n\nHi Calendly Developer Support,\n\n[Your product] is an AI scheduling assistant that lets customers connect their own Calendly account to [describe use: view availability, list scheduled events, create single-use scheduling links, cancel events on the customer's instruction].\n\nWe have created a Production OAuth app (name: [App name], client ID ending [xxxx]) using authorization code + PKCE (S256), with these scopes only: [scheduled_events:read, event_types:read, availability:read, ...].\n\nQuestions:\n1. Is there any review, verification or install limit for Production OAuth apps before external customers can connect?\n2. Are there rate limits we should plan for per app or per user?\n3. Is there a process for being listed in the Calendly integrations directory or becoming a technology partner?\n\nOur privacy policy: [URL]. Support contact: [email]. Data-breach contact: [email].\n\nThank you,\n[Name], [Title], [Company]"
+    },
+    {
+      "title": "Scope justification (keep on file)",
+      "purpose": "Use if Calendly support or a customer admin asks why each scope is requested; also guides minimal-scope selection.",
+      "content": "[Your product] requests only the Calendly scopes needed for the features the user enables:\n- users:read: identify the connected user and organization URI after OAuth.\n- event_types:read: show the user's event types so the agent can choose the right meeting type.\n- availability:read: check busy times and availability before proposing slots.\n- scheduled_events:read: list upcoming/past meetings and invitees to answer questions and prepare briefings.\n- scheduled_events:write (only if enabled): cancel an event or create an invitee when the user explicitly asks.\n- shares:write / scheduling_links:write (only if enabled): generate single-use scheduling links on request.\n- webhooks:write (only if enabled): receive invitee.created / invitee.canceled events instead of polling.\nWe do not request organization, contacts, activity-log or meeting-recap scopes. Data is used only to provide the scheduling features described in our privacy policy at [URL] and is not shared with third parties except sub-processors listed there."
+    }
+  ],
+  "steps": [
+    {
+      "title": "Choose minimal scopes",
+      "detail": "Map agent features to Calendly's scope catalog (e.g. users:read, event_types:read, availability:read, scheduled_events:read; add :write scopes and webhooks:write only if needed). New apps get no API access until scopes are selected, and a :write scope includes the matching :read.",
+      "owner": "agent",
+      "stage": "testing",
+      "est_time": "20 min",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://developer.calendly.com/docs/authentication/scopes"
+        ]
+      }
+    },
+    {
+      "title": "Get the redirect URI from Composio",
+      "detail": "In the Composio dashboard create an auth config for Calendly, choose 'Use your own developer authentication', and copy the exact callback URL shown (currently https://backend.composio.dev/api/v3/toolkits/auth/callback). Enter exactly this value, no trailing slash.",
+      "owner": "you",
+      "stage": "testing",
+      "est_time": "5 min",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://composio.dev/auth/calendly"
+        ],
+        "note": "Composio page says https, no trailing slash, must match exactly. The form in your dashboard is the source of truth."
+      }
+    },
+    {
+      "title": "Log in to Calendly and open Developer tools",
+      "detail": "Log in at calendly.com. A brand-new account is first sent through a 5-step setup (how you’ll use Calendly, your role, calendars, weekly availability, meeting location) before calendly.com/app/developer opens; in our run the Notetaker auto-join option was on by default. Then open Developer tools → OAuth apps.",
+      "owner": "you",
+      "stage": "testing",
+      "est_time": "10 min (new accounts)",
+      "evidence": {
+        "type": "tested",
+        "sources": [
+          "https://calendly.com/app/developer"
+        ],
+        "note": "New account on 2026-12-06: /app/developer redirected to onboarding until all 5 steps were done."
+      }
+    },
+    {
+      "title": "Create a Sandbox OAuth app and connect your own account",
+      "detail": "Developer tools → OAuth apps → Create OAuth app. Step 1: app name, exactly one redirect URI, environment (Sandbox allows http://localhost; Production requires HTTPS). Step 2: scopes in 6 groups (Scheduling 11, User management 4, Contacts 2, Notetaker 2, Security & Compliance 3, Webhooks 2). You must tick at least one scope (\"Select at least one scope below\"). The client secret and webhook signing key are shown once.",
+      "owner": "you",
+      "stage": "testing",
+      "est_time": "30 min",
+      "evidence": {
+        "type": "tested",
+        "sources": [
+          "https://calendly.com/app/developer"
+        ],
+        "note": "Walked both steps on 2026-12-06; the scope step blocks creation until a scope is selected."
+      }
+    },
+    {
+      "title": "Implement PKCE and single-use refresh token handling",
+      "detail": "Every Calendly OAuth app must use PKCE with S256. Refresh tokens are single-use and rotate; always overwrite the stored refresh token, and on 400/401 invalid_grant ask the user to reconnect. Verify rotation works on your connection with two consecutive refreshes.",
+      "owner": "agent",
+      "stage": "testing",
+      "est_time": "1-2 hours",
+      "evidence": {
+        "type": "tested",
+        "sources": [
+          "https://calendly.com/app/developer",
+          "https://developer.calendly.com/docs/authentication/creating-an-oauth-app"
+        ],
+        "note": "Real consent-screen test on 2026-12-06: authorize request WITHOUT code_challenge returned Calendly’s \"authorization server encountered an unexpected condition\" page; WITH code_challenge (S256) it showed the consent screen."
+      }
+    },
+    {
+      "title": "Prepare privacy policy and support info",
+      "detail": "Calendly's Developer Policy requires an industry-standard privacy policy describing data use, instructions on how to connect Calendly, customer support contact, brand-guideline compliance, and breach notification to support+developer@calendly.com. Draft/update these pages.",
+      "owner": "agent",
+      "stage": "production",
+      "est_time": "1-2 hours",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://calendly.com/legal/developer-policy"
+        ]
+      }
+    },
+    {
+      "title": "Create the Production OAuth app",
+      "detail": "Create a second app with Environment = Production (https redirect only) using the same Composio callback URL and the same scopes. Save client ID, secret and webhook signing key securely (secrets manager).",
+      "owner": "you",
+      "stage": "production",
+      "est_time": "5 min",
+      "evidence": {
+        "type": "tested",
+        "sources": [
+          "https://calendly.com/app/developer"
+        ],
+        "note": "Created a Production app with the Composio v3 callback on 2026-12-06: created instantly, client ID and secret shown, no review."
+      }
+    },
+    {
+      "title": "Swap credentials into Composio and test with an external account",
+      "detail": "Update the Composio custom auth config with the Production client ID and secret. Connect a Calendly account that is not in your org (ideally a Free-plan and a Teams-plan user) and verify consent screen, API calls and webhooks. If anything is blocked, contact Calendly developer support.",
+      "owner": "you",
+      "stage": "production",
+      "est_time": "30-60 min",
+      "evidence": {
+        "type": "inferred",
+        "note": "No documented review step, so an external-account test is the practical way to confirm there is no hidden cap or gate.",
+        "sources": []
+      }
+    },
+    {
+      "title": "Optional: pursue directory/partner listing",
+      "detail": "If you want to be listed in Calendly's integrations directory, contact the partner team; the public application process is not clearly documented.",
+      "owner": "you",
+      "stage": "production",
+      "est_time": "varies",
+      "evidence": {
+        "type": "reported",
+        "sources": [
+          "https://uppercut.co/programs/calendly",
+          "https://click.calendly.com/partners"
+        ],
+        "note": "Third-party report says partner inquiries are accepted for integrations. Not required for OAuth use."
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "text": "A Calendly account (Free plan is enough for most API endpoints) to open Developer tools and create OAuth apps.",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://developer.calendly.com/docs/authentication/creating-an-oauth-app",
+          "https://developer.calendly.com/docs/getting-started/frequently-asked-questions"
+        ]
+      }
+    },
+    {
+      "text": "HTTPS redirect URI for the Production app (http://localhost allowed only in Sandbox). Only one redirect URI per app.",
+      "evidence": {
+        "type": "tested",
+        "sources": [
+          "https://calendly.com/app/developer"
+        ],
+        "note": "Form says Sandbox supports HTTP localhost; Production requires HTTPS; single redirect URI field."
+      }
+    },
+    {
+      "text": "PKCE with S256 for every OAuth app.",
+      "evidence": {
+        "type": "tested",
+        "sources": [
+          "https://calendly.com/app/developer"
+        ],
+        "note": "Missing PKCE produced a generic server error, not a helpful message."
+      }
+    },
+    {
+      "text": "An industry-standard privacy policy describing data usage; customer support contact and connection instructions; adherence to Calendly brand guidelines.",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://calendly.com/legal/developer-policy"
+        ],
+        "note": "Stated as policy for developers; no documented check or enforcement process."
+      }
+    },
+    {
+      "text": "Customers' plan and role determine what the API returns (e.g. org-level data needs admin/owner; some webhooks need features in the plan; 3 endpoints are Enterprise-only).",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://developer.calendly.com/docs/getting-started/frequently-asked-questions",
+          "https://developer.calendly.com/docs/getting-started/introduction"
+        ]
+      }
+    }
+  ],
+  "gotchas": [
+    {
+      "text": "If Composio (or your code) doesn’t send PKCE, Calendly fails with a vague \"unexpected condition\" error rather than saying PKCE is missing. Confirm your Composio Calendly auth config sends code_challenge before you blame the redirect URI.",
+      "severity": "blocker",
+      "evidence": {
+        "type": "tested",
+        "sources": [
+          "https://calendly.com/app/developer"
+        ],
+        "note": "Reproduced on 2026-12-06. Whether Composio’s custom auth config sends PKCE for Calendly was not tested."
+      }
+    },
+    {
+      "text": "The consent screen tells users their data is subject to your app’s Terms of Use and Privacy Policy, even though Calendly never asked for those URLs, and it shows Composio’s callback domain. Have both pages live before inviting users.",
+      "severity": "warning",
+      "evidence": {
+        "type": "tested",
+        "sources": [
+          "https://calendly.com/app/developer"
+        ],
+        "note": "Seen on the real consent screen for our test app."
+      }
+    },
+    {
+      "text": "The client secret and webhook signing key are shown only once at creation; the client ID also can't be viewed again in Developer tools. If lost, recreate the app.",
+      "severity": "warning",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://developer.calendly.com/docs/authentication/creating-an-oauth-app"
+        ]
+      }
+    },
+    {
+      "text": "Sandbox and Production are separate apps with separate credentials; Calendly says to create a second app for Production. Don't use Sandbox credentials for customers.",
+      "severity": "warning",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://developer.calendly.com/docs/authentication/creating-an-oauth-app"
+        ]
+      }
+    },
+    {
+      "text": "Refresh tokens are single-use and rotate; reuse returns 400/401 invalid_grant. The published enforcement deadline was August 31, 2026 (now past), so assume it is enforced.",
+      "severity": "warning",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://developer.calendly.com/docs/authentication/refresh-token-rotation-guide"
+        ]
+      }
+    },
+    {
+      "text": "New apps are deny-by-default: no API access until scopes are selected. Missing scopes give 403; users can decline scopes; adding scopes later requires users to reauthorize.",
+      "severity": "info",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://developer.calendly.com/docs/authentication/scopes"
+        ]
+      }
+    },
+    {
+      "text": "Access tokens are revoked if the user changes login email, password or login method. Build a reconnect flow.",
+      "severity": "info",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://developer.calendly.com/docs/getting-started/frequently-asked-questions"
+        ]
+      }
+    },
+    {
+      "text": "Composio's own-app guide lists scope names (events:read, webhook_subscriptions:write, default) that differ from Calendly's current catalog; use Calendly's names (e.g. scheduled_events:read, webhooks:write).",
+      "severity": "info",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://composio.dev/auth/calendly",
+          "https://developer.calendly.com/docs/authentication/scopes"
+        ],
+        "note": "Composio's page may be out of date."
+      }
+    },
+    {
+      "text": "There is no API endpoint to reschedule an event or invitee; only cancel, plus reschedule URLs on the invitee resource.",
+      "severity": "info",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://developer.calendly.com/docs/getting-started/frequently-asked-questions"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "problem": "Authorize page says \"The authorization server encountered an unexpected condition\"",
+      "what_to_do": "Usually PKCE is missing: the request needs code_challenge and code_challenge_method=S256. Check the redirect URI matches the app exactly too.",
+      "evidence": {
+        "type": "tested",
+        "sources": [
+          "https://calendly.com/app/developer"
+        ],
+        "note": "Reproduced and fixed by adding PKCE on 2026-12-06."
+      }
+    }
+  ],
+  "agent_can_do": [
+    "Pick minimal scopes from Calendly's scope catalog for your agent features",
+    "Draft privacy policy sections, connect-instructions and support page copy required by Calendly's Developer Policy",
+    "Draft the developer-support email and scope justification",
+    "Check redirect URI, environment type and scope config against the Composio auth config",
+    "Write and test PKCE / refresh-token rotation handling",
+    "Monitor Calendly developer release notes and status page"
+  ],
+  "you_must_do": [
+    "Log in to Calendly and create the Sandbox and Production OAuth apps",
+    "Copy and securely store the client ID, client secret and webhook signing key (shown once)",
+    "Paste the exact redirect URI from Composio into Calendly, and the credentials into the Composio custom auth config",
+    "Publish the privacy policy and support contact",
+    "Test with an external Calendly account before launch",
+    "Contact Calendly partner/developer support if you want a directory listing or written confirmation"
+  ],
+  "open_questions": [
+    "What are the API rate limits for OAuth apps? Not checked in this research. See the API reference overview at developer.calendly.com.",
+    "Is the Sandbox app limited to your own account(s)? Docs say Sandbox is for development/testing but don't say who can authorize. Test with a second account.",
+    "Is there a public application to list in Calendly's integration directory / technology partner program, and what is the review time? Not published; contact the Calendly partner team.",
+    "Does the Composio custom auth config handle Calendly's single-use refresh-token rotation automatically? Check Composio docs or test two consecutive refreshes."
+  ],
+  "sources": [
+    {
+      "title": "Creating an OAuth app (Calendly developer docs)",
+      "url": "https://developer.calendly.com/docs/authentication/creating-an-oauth-app"
+    },
+    {
+      "title": "Authorization Scopes (Calendly)",
+      "url": "https://developer.calendly.com/docs/authentication/scopes"
+    },
+    {
+      "title": "Refresh token rotation guide (Calendly)",
+      "url": "https://developer.calendly.com/docs/authentication/refresh-token-rotation-guide"
+    },
+    {
+      "title": "Frequently Asked Questions (Calendly)",
+      "url": "https://developer.calendly.com/docs/getting-started/frequently-asked-questions"
+    },
+    {
+      "title": "Introduction to the API (Calendly)",
+      "url": "https://developer.calendly.com/docs/getting-started/introduction"
+    },
+    {
+      "title": "Calendly Developer Policy",
+      "url": "https://calendly.com/legal/developer-policy"
+    },
+    {
+      "title": "Composio: connect Calendly with your own OAuth app",
+      "url": "https://composio.dev/auth/calendly"
+    },
+    {
+      "title": "Composio Calendly toolkit (managed auth)",
+      "url": "https://composio.dev/toolkits/calendly"
+    },
+    {
+      "title": "Calendly partner page",
+      "url": "https://click.calendly.com/partners"
+    },
+    {
+      "title": "Calendly affiliate/partner status (third party)",
+      "url": "https://uppercut.co/programs/calendly"
+    }
+  ],
+  "slug": "calendly",
+  "generated_by": "curated",
+  "last_checked": "2026-12-06",
+  "checks": [
+    {
+      "label": "Created a real Production OAuth app",
+      "result": "pass",
+      "detail": "2026-12-06, free account: created instantly with the Composio v3 callback; no review or approval step."
+    },
+    {
+      "label": "PKCE is mandatory",
+      "result": "pass",
+      "detail": "Without code_challenge: generic server error. With S256 code_challenge: consent screen listing the 7 Scheduling permissions."
+    },
+    {
+      "label": "Live agent vs reality",
+      "result": "info",
+      "detail": "The agent’s guide (live run, 2026-12-06) was right on: self-serve/no review, Sandbox vs Production, HTTPS for Production, one redirect URI, mandatory scopes, secret shown once, PKCE required. It missed: onboarding before Developer tools, the vague PKCE error, and the consent screen’s Terms/Privacy promise."
+    }
+  ]
+}

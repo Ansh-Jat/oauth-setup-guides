@@ -4,7 +4,7 @@
 
 **How long until your users can connect this app?** Look up an app and get a shareable plan for creating your own OAuth app with the provider and getting it approved: difficulty, time to each milestone, hands-on effort, cost, blockers, and which steps an agent can do for you. Every claim is marked **Tested**, **Sourced** or **Uncertain**.
 
-- Index: 100 OAuth apps. 7 hand-checked guides chosen to cover every kind of setup path: GitHub and Notion (easy), Slack, HubSpot and Microsoft Outlook (medium), Gmail (hard), LinkedIn company Pages (gated).
+- Index: 100 OAuth apps. 8 hand-checked guides (5 with hands-on tests) chosen to cover every kind of setup path: GitHub and Notion (easy), Slack, HubSpot and Microsoft Outlook (medium), Gmail (hard), LinkedIn company Pages (gated).
 - Live: type any other app name or website, and a research agent investigates it in 1–3 minutes, streaming its progress, then publishes a guide with a permanent link.
 
 ## The problem, as I understood it
@@ -30,6 +30,8 @@ A developer building an agent on Composio can start on Composio's managed OAuth 
 See `/about#verification` in the app for the full table. Highlights:
 
 - **The agent beat the hand-written guide:** run on "slack.com", it found 2026 Slack changelogs I had missed. Marketplace review now requires 10+ active workspace installs, which creates a chicken-and-egg with the rate limit for unlisted apps. I corrected the library guide.
+- **Agent guide checked hands-on, then promoted (Calendly):** the live agent's guide was right on 7 checkable claims (no review, PKCE mandatory, one redirect URI, scopes required…). Hands-on added 3 things it missed (forced onboarding, a vague error when PKCE is missing, the consent screen's Terms/Privacy promise).
+- **Hands-on (Notion, LinkedIn):** Notion's create form no longer asks for company info or a privacy policy (we had inferred it did); LinkedIn requires a company Page, approved by a Page admin within 30 days, before you can create an app at all.
 - **Hands-on (GitHub):** registered a real OAuth App. GitHub's docs say one callback URL; the live form allows 10. The consent screen still shows "redirects to backend.composio.dev" even with your own app. Reproduced the redirect-mismatch error with Composio's legacy callback URL.
 - **Hands-on (Google Cloud):** the "Internal" (no verification) option is disabled for non-Workspace accounts, and finishing setup requires agreeing to Google's User Data Policy (a human step).
 - **Agent robustness:** 2 of the first 3 live runs returned malformed structured output. Added repair, validation, and retry-with-error.
