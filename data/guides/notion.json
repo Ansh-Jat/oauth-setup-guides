@@ -4,7 +4,7 @@
   "website": "https://notion.com",
   "scope_of_guide": "Notion public integration (OAuth, installable in any workspace)",
   "generated_by": "curated",
-  "last_checked": "2026-12-05",
+  "last_checked": "2026-12-06",
   "portal_url": "https://app.notion.com/developers/connections",
   "authorize_url": "https://api.notion.com/v1/oauth/authorize",
   "paths": [
@@ -59,16 +59,20 @@
         "type": "inferred",
         "note": "Typical requirement; not confirmed for the new Developer portal."
       }
-    },
-    {
-      "text": "Public privacy policy and terms URLs for a public integration.",
-      "evidence": {
-        "type": "inferred",
-        "note": "Seen in older docs and third-party guides."
-      }
     }
   ],
   "gotchas": [
+    {
+      "text": "Notion renamed integrations to \"connections\" and OAuth connections are now described as user-scoped: access is limited to the signed-in user, not the whole workspace. Plan for each teammate to connect separately.",
+      "severity": "warning",
+      "evidence": {
+        "type": "tested",
+        "sources": [
+          "https://app.notion.com/developers/connections"
+        ],
+        "note": "Wording on the New connection form, 2026-12-06."
+      }
+    },
     {
       "text": "Installation scope is fixed at creation. A scoped OAuth integration can't be made public later; you'd create a new one, and existing users must re-authorize.",
       "severity": "warning",
@@ -159,31 +163,45 @@
       "url": "https://docs.composio.dev/toolkits/notion"
     }
   ],
-  "checks": [],
+  "checks": [
+    {
+      "label": "Opened Notion’s New connection form",
+      "result": "pass",
+      "detail": "2026-12-06: four fields only (name, auth method, installable in, redirect URIs). No company info or policy URLs. Stopped before Create (accepts Developer Terms)."
+    },
+    {
+      "label": "Guide corrections",
+      "result": "info",
+      "detail": "Removed the inferred requirement for company details/privacy policy at creation; updated names (integration → connection) and the user-scoped OAuth behavior."
+    }
+  ],
   "steps": [
     {
-      "title": "Create a public integration",
-      "detail": "In Notion's Developer portal → Build → Connections, create a new integration and set installation scope to 'Any workspace'.",
+      "title": "Create an OAuth connection",
+      "detail": "app.notion.com → Developer tools → Developer connections → New connection. The form has only four fields: connection name, authentication method (choose OAuth: \"user-scoped, multiple workspaces, Marketplace-eligible\"; API token is limited to 1 workspace and not Marketplace-eligible), Installable in (default: Any workspace), and Redirect URIs (paste Composio’s). Creating it means agreeing to Notion’s Developer Terms.",
       "owner": "you",
       "stage": "testing",
       "est_time": "5 min",
       "evidence": {
-        "type": "sourced",
+        "type": "tested",
         "sources": [
-          "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
-          "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
-        ]
+          "https://app.notion.com/developers/connections"
+        ],
+        "note": "Opened and filled the real form on 2026-12-06 (signed-in account); stopped at Create because it accepts Developer Terms."
       }
     },
     {
-      "title": "Fill in company details and redirect URI",
-      "detail": "Add company name, website, privacy policy and terms URLs, support email, and the Redirect URI from your Composio auth config.",
+      "title": "Add company details and policies only if you list on the Marketplace",
+      "detail": "The create form asks for no company name, website, privacy policy or support email. Older third-party guides list those as required; on the current form they are not. Expect them for a Marketplace listing.",
       "owner": "agent",
       "stage": "testing",
       "est_time": "10 min",
       "evidence": {
-        "type": "inferred",
-        "note": "Field list from n8n/DataGrail setup docs and older Notion pages; the current portal form may differ."
+        "type": "tested",
+        "sources": [
+          "https://app.notion.com/developers/connections"
+        ],
+        "note": "Correction: the first version of this guide said these were needed at creation (marked Inferred)."
       }
     },
     {
