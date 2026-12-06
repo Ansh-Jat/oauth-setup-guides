@@ -259,3 +259,11 @@ main { max-width: 760px; margin: 0 auto; padding: 0 20px 72px; }
 .f-tag { display: inline-block; min-width: 56px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-3); }
 .f-search { color: var(--accent) !important; }
 .f-status { color: var(--ink) !important; font-weight: 600; }
+
+/* Composio badge */
+.badges { margin: 10px 0 0; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.cbadge { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 99px; white-space: nowrap; }
+.cb-managed { background: var(--easy-bg); color: var(--easy); }
+.cb-byo { background: #ecebe6; color: var(--ink-2); }
+.cb-unlisted { background: transparent; color: var(--ink-3); border: 1px dashed var(--line); }
+.card .cbadge { margin-bottom: 10px; }

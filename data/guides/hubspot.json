@@ -48,8 +48,8 @@
   },
   "summary": "HubSpot changed the path in 2025. Apps on the new developer platform are created with the HubSpot CLI, not a web form, and a Marketplace-distribution app stops at 25 installs until it's listed. So you get a pilot runway of 25 customers, then you must pass the listing review to grow.",
   "composio": {
-    "managed_oauth": "unknown",
-    "note": "Not confirmed for this guide. Check the HubSpot toolkit page in Composio's docs or read composio_managed_auth_schemes via the API."
+    "managed_oauth": "yes",
+    "note": "Composio’s managed OAuth directory lists HubSpot as Composio-managed, so you can start on Composio’s app and move to your own when you need your name on the install screen or your own install quota."
   },
   "requirements": [
     {
@@ -140,7 +140,6 @@
   ],
   "open_questions": [
     "Listing review duration: not published.",
-    "Whether Composio's HubSpot toolkit offers managed OAuth: not checked.",
     "Whether 'AI connector' rules apply to a general agent that uses HubSpot as one of many tools: interpretation unclear."
   ],
   "sources": [

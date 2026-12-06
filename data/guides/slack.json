@@ -16,6 +16,13 @@
       "note": "Great for dogfooding; no review, full rate limits."
     },
     {
+      "name": "Composio’s managed Standard app",
+      "difficulty": "easy",
+      "who_can_connect": "Any workspace, with Slack’s higher (approved-app) limits",
+      "wait": "None",
+      "note": "Fastest way around the 1 request/min history throttle; catch: Composio’s name on the consent screen and no new-message triggers."
+    },
+    {
       "name": "Unlisted public distribution",
       "difficulty": "medium",
       "who_can_connect": "Any workspace with your install link",
@@ -49,7 +56,7 @@
   "summary": "Creating and distributing a Slack app is quick and needs no review. The catch is a 2025 policy: commercially distributed apps that aren't approved for the Slack Marketplace get conversations.history and conversations.replies cut to 1 request/minute and 15 messages per call. For an AI agent that reads channels, Marketplace approval is effectively required, and that's the long pole.",
   "composio": {
     "managed_oauth": "yes",
-    "note": "Composio's Slack toolkit lists 'Composio-managed OAuth available'. Composio also documents Slack 'legacy vs standard' app choices at composio.dev/auth/slack_legacy_vs_standard."
+    "note": "Composio runs two managed Slack apps. Standard is approved by Slack, so it gets Slack’s higher rate limits, but it does not receive the four new-message triggers. Legacy is not approved (lower limits) but gets every trigger. If you only need to read channels on request, Composio’s Standard app sidesteps the unlisted-app throttle today; bring your own app when you need message triggers, your name on the consent screen, or other scopes."
   },
   "requirements": [
     {
@@ -92,6 +99,16 @@
         "sources": [
           "https://docs.slack.dev/changelog/2026/09/01/slack-marketplace-install-requirement",
           "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps"
+        ]
+      }
+    },
+    {
+      "text": "Shortcut: Composio’s managed Standard Slack app is approved by Slack, so it gets the higher rate limits your own unlisted app won’t. It doesn’t receive new-message triggers (SLACK_CHANNEL_MESSAGE_RECEIVED and three others); for those, Composio’s Legacy app or your own app is needed.",
+      "severity": "info",
+      "evidence": {
+        "type": "sourced",
+        "sources": [
+          "https://docs.composio.dev/toolkits/managed-auth"
         ]
       }
     },
@@ -229,6 +246,10 @@
     {
       "title": "Standardized app authentication (Nov 2026)",
       "url": "https://docs.slack.dev/changelog/2026/11/30/standardized-auth"
+    },
+    {
+      "title": "Composio: Managed OAuth apps (Slack Standard vs Legacy)",
+      "url": "https://docs.composio.dev/toolkits/managed-auth"
     }
   ],
   "checks": [

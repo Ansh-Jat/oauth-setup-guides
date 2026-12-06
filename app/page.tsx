@@ -4,6 +4,8 @@ import { isFresh, listGenerated } from "@/lib/store";
 import { SearchBox } from "@/components/SearchBox";
 import { AppIndex, type IndexRow } from "@/components/AppIndex";
 import type { Guide } from "@/lib/types";
+import { composioStatus, guideComposioStatus, COMPOSIO_SOURCE, COMPOSIO_CHECKED } from "@/lib/composio";
+import { ComposioBadge } from "@/components/ComposioBadge";
 
 export const revalidate = 60; // pick up newly generated guides within a minute
 
@@ -25,10 +27,11 @@ export default async function Home() {
 
   const rows: IndexRow[] = APPS.map((a) => {
     const c = curated.get(a.slug);
-    if (c) return { name: a.name, category: a.category, status: "ready", href: `/guides/${a.slug}`, difficulty: c.verdict.difficulty };
+    const composio = composioStatus(a.slug);
+    if (c) return { name: a.name, category: a.category, composio, status: "ready", href: `/guides/${a.slug}`, difficulty: c.verdict.difficulty };
     const gen = generated.get(a.slug);
-    if (gen && isFresh(gen)) return { name: a.name, category: a.category, status: "generated", href: `/g/${gen.id}`, date: gen.uploadedAt.slice(0, 10) };
-    return { name: a.name, category: a.category, status: "live", href: `/generate?app=${encodeURIComponent(a.name)}` };
+    if (gen && isFresh(gen)) return { name: a.name, category: a.category, composio, status: "generated", href: `/g/${gen.id}`, date: gen.uploadedAt.slice(0, 10) };
+    return { name: a.name, category: a.category, composio, status: "live", href: `/generate?app=${encodeURIComponent(a.name)}` };
   });
   const counts = { ready: rows.filter((r) => r.status === "ready").length, generated: rows.filter((r) => r.status === "generated").length };
 
@@ -58,6 +61,7 @@ export default async function Home() {
                     ))}
                   </span>
                 </div>
+                <ComposioBadge status={guideComposioStatus(g)} short />
                 <dl className="mini">
                   <div><dt>Works for you</dt><dd>{g.verdict.time_to_testing}</dd></div>
                   <div><dt>Works for every user</dt><dd>{g.verdict.time_to_production}</dd></div>
@@ -73,6 +77,7 @@ export default async function Home() {
         <p className="muted small">
           {counts.ready} checked guides, {counts.generated} researched by the agent in the last 30 days (unreviewed), the rest generated on demand.
           Popular apps that offer OAuth; the agent confirms the details when it researches each one.
+          Composio status comes from <a href={COMPOSIO_SOURCE} target="_blank" rel="noreferrer">Composio's managed OAuth directory</a> (checked {COMPOSIO_CHECKED}).
         </p>
         <AppIndex rows={rows} />
       </section>

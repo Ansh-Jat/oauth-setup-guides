@@ -1,6 +1,8 @@
 import type { Evidence, EvidenceType, Guide, Step } from "@/lib/types";
 import { ShareBar } from "./ShareBar";
 import { DraftBlock } from "./DraftBlock";
+import { ComposioBadge } from "./ComposioBadge";
+import { guideComposioStatus, COMPOSIO_SOURCE } from "@/lib/composio";
 
 /** Display name + CSS key for each evidence type ("uncertain" is legacy → inferred). */
 export const EV: Record<EvidenceType, { label: string; key: string }> = {
@@ -86,6 +88,7 @@ export function GuideView({ g, shareUrl }: { g: Guide; shareUrl?: string }) {
   const all = [g.verdict.evidence, ...g.steps.map((s) => s.evidence), ...g.requirements.map((r) => r.evidence), ...g.gotchas.map((r) => r.evidence), ...g.blockers.map((r) => r.evidence)];
   const n = (k: string) => all.filter((e) => e && (EV[e.type] ?? EV.inferred).key === k).length;
   const quotesOk = all.filter((e) => e?.quote_verified).length;
+  const cstatus = guideComposioStatus(g);
   const paths = g.paths ?? [];
   const rec = paths.find((p) => p.recommended);
 
@@ -95,6 +98,7 @@ export function GuideView({ g, shareUrl }: { g: Guide; shareUrl?: string }) {
         <p className="kicker">{g.generated_by === "curated" ? "Library guide" : "Generated live by agent"} · checked {g.last_checked}</p>
         <h1>{g.app_name}</h1>
         <p className="scope">{g.scope_of_guide}</p>
+        <p className="badges"><ComposioBadge status={cstatus} /></p>
         {g.generated_by === "live-agent" && (
           <p className="unreviewed">
             Written by the research agent on {g.last_checked} and not yet reviewed by a person. Guides are reused for 30 days.{" "}
@@ -115,11 +119,11 @@ export function GuideView({ g, shareUrl }: { g: Guide; shareUrl?: string }) {
           <div><dt>Your effort</dt><dd>{g.verdict.hands_on_effort}</dd></div>
           <div><dt>Cost</dt><dd>{g.verdict.cost}</dd></div>
         </dl>
-        {g.composio.managed_oauth === "yes" && (
+        {cstatus === "managed" && (
           <p className="tip"><b>Shortcut:</b> Composio has a managed OAuth app for {g.app_name}. You can launch on it today and switch to your own app later.</p>
         )}
-        {g.composio.managed_oauth === "no" && (
-          <p className="tip"><b>Note:</b> Composio has no managed OAuth app for {g.app_name}, so you need your own.</p>
+        {cstatus === "byo" && (
+          <p className="tip"><b>Note:</b> Composio has no managed OAuth app for {g.app_name}, so you need your own (<a href={COMPOSIO_SOURCE} target="_blank" rel="noreferrer">Composio directory</a>).</p>
         )}
       </section>
 
